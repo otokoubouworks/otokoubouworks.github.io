@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 外への通信をブラウザ側で禁じる。読み込める物も送れる先も無い -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STLチェック 無料｜穴・裏返りなどのエラーをブラウザで調べる（送信なし）</title>
+<meta name="description" content="3Dプリント前のSTLファイルを、ブラウザに落とすだけで無料チェック。穴あき、面の裏返り、部品の数、外寸と体積を調べます。インストール不要。ファイルは外へ送りません。">
+<link rel="canonical" href="https://otokoubouworks.github.io/stl-check/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STLチェック 無料｜穴・裏返りなどのエラーをブラウザで調べる（送信なし）">
+<meta property="og:description" content="3Dプリント前のSTLファイルを、ブラウザに落とすだけで無料チェック。穴あき、面の裏返り、部品の数、外寸と体積を調べます。インストール不要。ファイルは外へ送りません。">
+<meta property="og:url" content="https://otokoubouworks.github.io/stl-check/">
+<link rel="alternate" hreflang="ja" href="https://otokoubouworks.github.io/stl-check/">
+<link rel="alternate" hreflang="en" href="https://otokoubouworks.github.io/en/stl-check/">
+<link rel="alternate" hreflang="x-default" href="https://otokoubouworks.github.io/en/stl-check/">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--ink:#1d2327;--sub:#59636b;--line:#d5dade;--ok:#1b6e3c;--ng:#b3261e;--warn:#8a5a00;--acc:#1f5fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#15181a;--card:#1f2427;--ink:#e8ebed;--sub:#a5afb6;--line:#3a4247;--ok:#6fd397;--ng:#ff9a91;--warn:#f0c060;--acc:#8dbdf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+h1{font-size:1.4rem;margin:0}
+button{font:inherit;color:var(--acc);background:none;border:1px solid var(--line);border-radius:.4rem;padding:.3rem .8rem;cursor:pointer;white-space:nowrap}
+#drop{display:block;margin:1rem 0;padding:2.5rem 1rem;border:2px dashed var(--acc);border-radius:.6rem;background:var(--card);text-align:center;cursor:pointer}
+#drop.over{outline:3px solid var(--acc)}
+#drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#drop b{display:block;font-size:1.1rem}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.sub{color:var(--sub);font-size:.9rem}
+#parts{font:inherit;width:5rem;padding:.2rem .4rem;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.3rem}
+article{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1rem;margin:1rem 0}
+h2{font-size:1rem;margin:0;overflow-wrap:anywhere;font-weight:600}
+.verdict{font-size:1.8rem;font-weight:700;line-height:1.3}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 0}
+th,td{border-top:1px solid var(--line);padding:.45rem .3rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:600;width:11rem}
+td:nth-child(2){width:8.5rem;font-weight:600;white-space:nowrap}
+.ok,.pass{color:var(--ok)}.ng,.fail,.unreadable{color:var(--ng)}.warn,.undecided{color:var(--warn)}.none,.skipped{color:var(--sub)}
+@media (max-width:34rem){table{font-size:.9rem}th{width:6.8rem}td:nth-child(2){width:6.8rem}}
+a{color:var(--acc)}
+.yomi{margin-top:2.5rem;border-top:1px solid var(--line)}
+.yomi h2{font-size:1.1rem;margin:1.6rem 0 .3rem}
+.yomi p,.yomi ul{margin:.3rem 0}
+.yomi ul{padding-left:1.3rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title">STLチェック（穴・裏返りを調べる）</h1><button id="lang" type="button"></button></header>
+<p class="sub" id="lead"></p>
+<label id="drop"><input id="file" type="file" accept=".stl" multiple><b id="dropText"></b><span class="sub" id="dropSub"></span></label>
+<p><label><span id="partsLabel"></span> <input id="parts" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="partsSub"></label> <span class="sub" id="partsSub"></span></p>
+<div id="out" aria-live="polite"></div>
+<p class="sub" id="limits"></p>
+<noscript><p>この頁は JavaScript を使います。</p></noscript>
+<section class="yomi">
+<h2>ファイルは外へ送りません</h2>
+<p>STLは、あなたのブラウザの中だけで読んで調べます。サーバーへ送る処理は、この頁に有りません。頁の頭で、ブラウザに外への通信を禁じる指定（CSP）もしています。頁を開いた後は、ネットを切っても動きます。</p>
+<h2>見本で試す</h2>
+<p>下の2つを受け取って、上の枠に落としてください。</p>
+<ul>
+<li><a href="sample-ok.stl" download>sample-ok.stl</a>（問題なしの見本。面 1020・穴 0 で「合」と出ます）</li>
+<li><a href="sample-holes.stl" download>sample-holes.stl</a>（穴2つ・裏返り2面・浮いた塊が有る見本。面 1030・穴の輪 2 で「否」と出ます）</li>
+</ul>
+<h2>調べる事</h2>
+<ul>
+<li>穴（閉じていない所）の数と、一番大きい穴の場所</li>
+<li>裏返った面、重なった面、つぶれた面、枝分かれした辺</li>
+<li>離れた部品の数、部品どうしの重なり</li>
+<li>外寸（mm）、体積、単位の取り違えの見立て</li>
+</ul>
+<h2>「合」でも残る物</h2>
+<p>この頁の版は、形が自分に食い込む所・薄い壁・穴の直径を調べません。刷った後の寸法、強さ、支えが要るかも分かりません。形の修復はしません。確かめた大きさは50MBまでで、込み入った形は途中でやめて「決められない」と出します。</p>
+<h2>「否」が出たら</h2>
+<ul>
+<li>自分で直せない時は、有料で直します（購入前に見積り相談）: <a href="https://coconala.com/services/4606231">ココナラ「STLデータの修正」</a></li>
+<li>薄い壁や自分への食い込みも調べたい時は、無料の <a href="https://otokoubouworks.booth.pm/items/9484326?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=stl_check">stl-kensa（BOOTH）</a> か <a href="https://github.com/otokoubouworks/stl-kensa">GitHub</a>（文字を打って使う道具です）</li>
+</ul>
+<p class="sub">AI（AnthropicのClaude）が作りました。同じ40個のSTLで、元の道具 stl-kensa 0.2.1 と答えが一致する事を機械で確かめています。人がコードを読んで確かめた物ではありません。Safari・スマホ・Windowsの実機は未確認です。</p>
+<p class="sub"><a href="../">音工房works の道具</a> ／ <a href="../en/stl-check/" hreflang="en">English</a></p>
+</section>
+</main>
+<script id="core">
+// stl-kensa 0.2.1 (MIT, Copyright (c) 2026 stl-kensa contributors) の判定を JavaScript に移した物。
+// 読み方・まとめ方・しきい値は元の Python と同じ。ファイルの中身はこの関数の外へ出ない。
+function stlCore() {
+  "use strict";
+  const HEAD = 84, REC = 50, TOK = 21, BIG = 3.4028235e38;
+  const MAX_SHELLS_NESTED = 20000, MAX_SHELLS_OVERLAP = 3000, MAX_PAIRS = 300, MAX_EDGES = 200000;
+  const MAX_WORK = 1.2e9, MAX_CROSS = 5000000, VISIT = 20;                       // 入れ子と切り合いの検査の、合わせた手数の上限（元の道具には無い）。VISIT は、切り合いの木の1歩が入れ子の何手に当たるか。超えたら「決められない」にする
+  const MAX_NEAR = 6e8;                                         // ほぼ重なった頂点の手数の上限（元の道具には無い）。超えたら「全部は数えていません」と出す。総合の合否には響かない（開いた辺の上の組が有る物は、必ず「閉じているか」が否になる）
+  const LISTED = 10, MERGE = 0.0001, MAX_MERGE_PAIRS = 40000000, LEAF = 8;
+  class Bad extends Error { constructor(code, detail) { super(code); this.code = code; this.detail = detail || {}; } }
+
+  // ---------- 読む ----------
+  const isFill = c => c === 0 || c === 26 || c === 32 || c === 9 || c === 13 || c === 10;
+  const isSp = c => c === 32 || (c >= 9 && c <= 13);            // Python の bytes.split() と同じ空白
+  const isWs4 = c => c === 32 || c === 9 || c === 13 || c === 10;
+  const ascii = s => Uint8Array.from(s, c => c.charCodeAt(0));
+  const at = (d, i, w) => { for (let k = 0; k < w.length; k++) if (d[i + k] !== w[k]) return false; return true; };
+  function find(d, w, from, to) {
+    for (let i = from; ;) {
+      i = d.indexOf(w[0], i);
+      if (i < 0 || i + w.length > to) return -1;
+      if (at(d, i, w)) return i;
+      i++;
+    }
+  }
+  const S = {};
+  for (const w of ["solid", "endsolid", "facet", "normal", "outer", "loop", "vertex", "endloop", "endfacet"]) S[w] = ascii(w);
+
+  function readStl(d) {
+    const len = d.length;
+    if (len === 0) throw new Bad("empty");
+    const n = len >= HEAD ? (d[80] | d[81] << 8 | d[82] << 16 | d[83] << 24) >>> 0 : null;
+    let out;
+    if (n !== null && len === HEAD + REC * n) out = binary(d, n);
+    else {
+      let end = len;
+      while (end > 0 && isFill(d[end - 1])) end--;
+      if (looksAscii(d, end)) {
+        out = asciiStl(d.subarray(0, end));
+        let a = end, b = len;
+        while (a < b && isWs4(d[a])) a++;
+        while (b > a && isWs4(d[b - 1])) b--;
+        if (b > a) { out.notes.push("trailing_bytes"); out.trailing = b - a; }
+      } else if (isUtf16(d)) throw new Bad("utf16", { format: "ascii" });
+      else if (n === null) throw new Bad("too_short", { bytes: len });
+      else out = oddBinary(d, n);
+    }
+    const t = out.tri, f = t.length / 9;
+    let bad = 0, first = 0;
+    for (let i = 0; i < f; i++) for (let k = 0; k < 9; k++) if (!(Math.abs(t[9 * i + k]) <= BIG)) { if (!bad++) first = i + 1; break; }
+    const det = { format: out.format, declared: out.declared, faces: f };
+    if (bad) throw new Bad("non_finite", { ...det, bad_faces: bad, first_face: first });
+    if (f === 0) throw new Bad("no_faces", det);
+    if (f < 4) throw new Bad("too_few_faces", det);
+    return out;
+  }
+
+  function oddBinary(d, n) {
+    const whole = Math.floor((d.length - HEAD) / REC), extra = (d.length - HEAD) % REC, end = HEAD + REC * n;
+    if (end < d.length) {
+      let fill = true;
+      if (!(d.length - end < REC && n)) for (let i = end; i < d.length; i++) if (!isFill(d[i])) { fill = false; break; }
+      if (fill) { const o = binary(d, n); o.notes = ["trailing_bytes"]; o.trailing = d.length - end; return o; }
+    }
+    if ((n === 0 || n === 0xFFFFFFFF) && extra === 0 && whole) { const o = binary(d, whole); o.declared = n; o.notes = ["count_ignored"]; return o; }
+    throw new Bad("count_mismatch", { format: "binary", declared: n, by_size: whole, extra_bytes: extra });
+  }
+
+  function binary(d, n) {
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength), tri = new Float64Array(9 * n), nor = new Float64Array(3 * n);
+    for (let i = 0, p = HEAD; i < n; i++, p += REC) {
+      for (let k = 0; k < 3; k++) nor[3 * i + k] = dv.getFloat32(p + 4 * k, true);
+      for (let k = 0; k < 9; k++) tri[9 * i + k] = dv.getFloat32(p + 12 + 4 * k, true);
+    }
+    return { format: "binary", declared: n, tri, nor, notes: [], trailing: 0 };
+  }
+
+  function isUtf16(d) {
+    const h = d.subarray(0, 4096), bom = h[0] === 0xFF && h[1] === 0xFE ? ["utf-16le"] : h[0] === 0xFE && h[1] === 0xFF ? ["utf-16be"] : ["utf-16le", "utf-16be"];
+    return bom.some(c => {
+      const w = new TextDecoder(c).decode(h).toLowerCase().trimStart();
+      return w.startsWith("solid") || w.startsWith("facet") || w.includes("facet normal");
+    });
+  }
+
+  function lower(d) { const o = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) { const c = d[i]; o[i] = c >= 65 && c <= 90 ? c + 32 : c; } return o; }
+  const dropBom = d => d[0] === 0xEF && d[1] === 0xBB && d[2] === 0xBF ? d.subarray(3) : d;
+
+  function looksAscii(d, end) {
+    const h = dropBom(lower(d.subarray(0, Math.min(4096, end))));
+    if (h.indexOf(0) >= 0) return false;
+    if (find(h, S.facet, 0, h.length) >= 0 || find(h, S.endsolid, 0, h.length) >= 0) return true;
+    let i = 0; while (i < h.length && isSp(h[i])) i++;
+    return at(h, i, S.solid);
+  }
+
+  // 行の頭（p は行の頭か空白の後）に、その語だけの語が有るか
+  const word = (d, p, w) => at(d, p, w) && (p + w.length >= d.length || isWs4(d[p + w.length]));
+
+  function asciiStl(d) {
+    d = dropBom(lower(d));
+    if (d.indexOf(10) < 0) for (let i = 0; i < d.length; i++) if (d[i] === 13) d[i] = 10;
+    let start = -1, headless = false;
+    for (let ls = 0; ls >= 0 && ls <= d.length;) {
+      let p = ls; while (d[p] === 32 || d[p] === 9) p++;
+      if (word(d, p, S.solid)) { start = ls; break; }
+      if (word(d, p, S.facet)) { start = ls; headless = true; break; }
+      if (["outer", "vertex", "endloop", "endfacet"].some(w => word(d, p, S[w]))) break;     // 頭が切れている
+      const nl = d.indexOf(10, ls); if (nl < 0) break; ls = nl + 1;
+    }
+    if (start < 0) throw new Bad("ascii_syntax", { format: "ascii", face: 0, line: 1 });
+    const notes = [];
+    for (let i = 0; i < start; i++) if (!isSp(d[i])) { notes.push("text_before"); break; }
+    if (headless) notes.push("no_solid_line");
+    let r = scan(d, start, headless, false);
+    if (r.bad >= 0 || r.left) { const q = scan(d, start, headless, true); if (q.comments) r = q; }
+    if (r.bad >= 0) fail(d, start, r.bad);
+    if (r.left) {
+      if (r.closed < r.opened) throw new Bad("ascii_truncated", { format: "ascii", faces: r.done });
+      fail(d, start, r.done);
+    }
+    if (r.closed > r.opened || (r.closed < r.opened && r.done === 0)) throw new Bad("ascii_truncated", { format: "ascii", faces: r.done });
+    if (r.closed < r.opened) notes.push("no_endsolid");
+    if (r.comments) notes.push("end_comments");
+    return { format: "ascii", declared: null, tri: r.tri, nor: r.nor, notes, trailing: 0 };
+  }
+
+  const P10 = Array.from({ length: 23 }, (_, i) => Number("1e" + i));
+  const NUM = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/, NAN = /^[+-]?(nan|inf|infinity)$/;
+  // 数を読む。数でなければ undefined。桁が15以内なら m / 10^k で正しく丸まる
+  function number(d, a, b) {
+    let i = a, neg = false, m = 0, dig = 0, frac = 0, any = false, exp = 0;
+    if (d[i] === 45) { neg = true; i++; } else if (d[i] === 43) i++;
+    for (; i < b && d[i] >= 48 && d[i] <= 57; i++) { m = m * 10 + d[i] - 48; if (m) dig++; any = true; }
+    if (d[i] === 46 && i < b) for (i++; i < b && d[i] >= 48 && d[i] <= 57; i++) { m = m * 10 + d[i] - 48; if (m) dig++; frac++; any = true; }
+    if (any && i < b && d[i] === 101) {
+      let j = i + 1, en = false, ed = 0;
+      if (d[j] === 45) { en = true; j++; } else if (d[j] === 43) j++;
+      for (; j < b && d[j] >= 48 && d[j] <= 57 && ed < 5; j++) { exp = exp * 10 + d[j] - 48; ed++; }
+      if (ed) { i = j; if (en) exp = -exp; }
+    }
+    const e = exp - frac;
+    if (any && i === b && dig <= 15 && e >= -22 && e <= 22) { const v = e < 0 ? m / P10[-e] : m * P10[e]; return neg ? -v : v; }
+    let s = ""; for (let k = a; k < b && k < a + 2000; k++) s += String.fromCharCode(d[k]);
+    if (NUM.test(s)) return Number(s);
+    if (NAN.test(s)) return s.includes("nan") ? NaN : s[0] === "-" ? -Infinity : Infinity;
+    return undefined;
+  }
+
+  const SHAPE = [S.facet, S.normal, 0, 0, 0, S.outer, S.loop, S.vertex, 1, 1, 1, S.vertex, 1, 1, 1, S.vertex, 1, 1, 1, S.endloop, S.endfacet];
+  const KEYS = [S.endloop, S.endfacet, S.facet, S.solid, S.endsolid];
+  function scan(d, start, headless, strip) {
+    const size = d.length;
+    let cap = 1024, tri = new Float64Array(9 * cap), nor = new Float64Array(3 * cap);
+    let opened = headless ? 1 : 0, closed = 0, done = 0, bad = -1, slot = 0, nv = 0, nn = 0, comments = false;
+    let p = start, line = true;                                    // line: 行の頭（空白だけを飛ばした所）
+    while (p < size) {
+      const c = d[p];
+      if (isSp(c)) { if (c === 10) line = true; else if (c !== 32 && c !== 9) line = false; p++; continue; }
+      if (line) {
+        const s = word(d, p, S.solid), e = !s && word(d, p, S.endsolid);
+        if (s || e) { if (s) opened++; else closed++; while (p < size && d[p] !== 13 && d[p] !== 10) p++; line = false; continue; }
+      }
+      let q = p + 1; while (q < size && !isSp(d[q])) q++;
+      if (bad < 0) {
+        const w = SHAPE[slot];
+        let ok = true;
+        if (w === 0) { const v = number(d, p, q); nor[3 * done + nn++] = v === undefined ? NaN : v; }
+        else if (w === 1) { const v = number(d, p, q); if (v === undefined) ok = false; else tri[9 * done + nv++] = v; }
+        else ok = q - p === w.length && at(d, p, w);
+        if (!ok) bad = done;
+      }
+      if (strip && line && (word(d, p, S.endloop) || word(d, p, S.endfacet))) {
+        let x = q; while (d[x] === 32 || d[x] === 9) x++;
+        if (x > q && x < size && !isWs4(d[x]) && !KEYS.some(k => word(d, x, k))) { comments = true; while (x < size && d[x] !== 13 && d[x] !== 10) x++; q = x; }
+      }
+      p = q; line = false;
+      if (++slot === TOK) {
+        slot = nv = nn = 0;
+        if (bad < 0 && ++done === cap) { cap *= 2; const a = new Float64Array(9 * cap), b = new Float64Array(3 * cap); a.set(tri); b.set(nor); tri = a; nor = b; }
+      }
+    }
+    // 最後の半端な面の崩れは「途中で切れた」の側で見る
+    let left = slot > 0;
+    if (bad >= 0 && bad === done && left) { const from = faceTokens(d, start, strip, done); if (from < TOK) bad = -1; }
+    return { tri: tri.subarray(0, 9 * done), nor: nor.subarray(0, 3 * done), opened, closed, done, bad, left, comments };
+  }
+  // done 番目の面から後ろに有る語の数（TOK まで）。崩れが「丸ごと有る面」の中か、最後の半端の中かを分ける
+  function faceTokens(d, start, strip, done) {
+    let n = 0, p = start, line = true, skip = done * TOK;
+    while (p < d.length) {
+      const c = d[p];
+      if (isSp(c)) { if (c === 10) line = true; else if (c !== 32 && c !== 9) line = false; p++; continue; }
+      if (line && (word(d, p, S.solid) || word(d, p, S.endsolid))) { while (p < d.length && d[p] !== 13 && d[p] !== 10) p++; line = false; continue; }
+      let q = p + 1; while (q < d.length && !isSp(d[q])) q++;
+      if (strip && line && (word(d, p, S.endloop) || word(d, p, S.endfacet))) {
+        let x = q; while (d[x] === 32 || d[x] === 9) x++;
+        if (x > q && x < d.length && !isWs4(d[x]) && !KEYS.some(k => word(d, x, k))) { while (x < d.length && d[x] !== 13 && d[x] !== 10) x++; q = x; }
+      }
+      p = q; line = false;
+      if (skip > 0) skip--; else if (++n === TOK) return n;
+    }
+    return n;
+  }
+
+  function fail(d, start, face) {
+    const wc = c => (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95;
+    let pos = start - 1;
+    for (let k = 0; k <= face; k++) {
+      let i = pos + 1;
+      for (; ;) { i = find(d, S.facet, i, d.length); if (i < 0 || (!(i > 0 && wc(d[i - 1])) && !wc(d[i + 5]))) break; i++; }
+      if (i < 0) break;
+      pos = i;
+    }
+    pos = Math.max(pos, 0);
+    let nl = 0, cr = 0; for (let i = 0; i < pos; i++) { if (d[i] === 10) nl++; else if (d[i] === 13) cr++; }
+    let end = find(d, S.endfacet, pos, d.length); if (end < 0) end = d.length;
+    let v = find(d, S.vertex, pos, end), comma = false;
+    const dg = c => c >= 48 && c <= 57;
+    for (let i = v < 0 ? pos : v; i < end; i++) if (d[i] === 44 && ((i > (v < 0 ? pos : v) && dg(d[i - 1])) || (i + 1 < end && dg(d[i + 1])))) { comma = true; break; }
+    throw new Bad(comma ? "ascii_comma" : "ascii_syntax", { format: "ascii", face: face + 1, line: Math.max(nl, cr) + 1 });
+  }
+
+  // ---------- 小道具 ----------
+  const mix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return h ^ h >>> 16; };
+  const hash3 = (a, b, c) => mix(Math.imul(a, 0x9E3779B1) ^ Math.imul(mix(b), 0x85EBCA77) ^ Math.imul(mix(c + 0x3C6EF372 | 0), 0xC2B2AE3D));
+  const pow2 = n => { let c = 16; while (c < n) c *= 2; return c; };
+  function table(n) { const c = pow2(2 * n); return new Int32Array(c).fill(-1); }
+
+  function weld(tri) {                                              // ぴったり同じ点に同じ番号を付ける
+    const n = tri.length / 3, u = new Uint32Array(tri.buffer, tri.byteOffset, tri.length * 2), F = new Int32Array(n);
+    for (let i = 0; i < tri.length; i++) tri[i] += 0;               // -0 を 0 に
+    const tb = table(n), M = tb.length - 1, rep = new Int32Array(n);
+    let nv = 0;
+    for (let i = 0; i < n; i++) {
+      const p = 6 * i;
+      let h = hash3(u[p] ^ Math.imul(u[p + 1], 0x27D4EB2F), u[p + 2] ^ Math.imul(u[p + 3], 0x27D4EB2F), u[p + 4] ^ Math.imul(u[p + 5], 0x27D4EB2F)) & M;
+      for (; ;) {
+        const j = tb[h];
+        if (j < 0) { tb[h] = nv; rep[nv] = i; F[i] = nv++; break; }
+        const r = 3 * rep[j], q = 3 * i;
+        if (tri[r] === tri[q] && tri[r + 1] === tri[q + 1] && tri[r + 2] === tri[q + 2]) { F[i] = j; break; }
+        h = h + 1 & M;
+      }
+    }
+    const V = new Float64Array(3 * nv);                             // F・V の番号は初めに出た順
+    for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) V[3 * i + k] = tri[3 * rep[i] + k];
+    return [V, F];
+  }
+
+  // 元の道具は点を 64bit のハッシュの順に並べる。近い点をまとめる時の代表がこの順で決まるので、同じ順を作る
+  const f64 = new Float64Array(1), u64 = new Uint32Array(f64.buffer), f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+  const MUL = [[0x9E3779B9, 0x7F4A7C15], [0xBF58476D, 0x1CE4E5B9], [0x94D049BB, 0x133111EB]];
+  function mulHigh(a, b) { const a0 = a & 0xFFFF, a1 = a >>> 16, b0 = b & 0xFFFF, b1 = b >>> 16, x = a1 * b0 + (a0 * b0 >>> 16), y = a0 * b1 + (x & 0xFFFF); return a1 * b1 + Math.floor(x / 65536) + Math.floor(y / 65536); }
+  function hashOrder(V, list, single) {                             // list の点を、元の道具の番号の順に並べ替える
+    const n = list.length, H = new Uint32Array(n), W = new Uint32Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = list[i]; let hi = 0, lo = 0;
+      for (let a = 0; a < 3; a++) {
+        let uh = 0, ul; if (single) { f32[0] = V[3 * v + a]; ul = u32[0]; } else { f64[0] = V[3 * v + a]; ul = u64[0]; uh = u64[1]; }
+        const s = lo + ul, h = (hi + uh + (s > 0xFFFFFFFF ? 1 : 0)) >>> 0, l = s >>> 0, mh = MUL[a][0], ml = MUL[a][1];
+        hi = (mulHigh(l, ml) + (Math.imul(l, mh) >>> 0) + (Math.imul(h, ml) >>> 0)) >>> 0;
+        lo = (Math.imul(l, ml) ^ hi) >>> 0;
+      }
+      H[i] = hi; W[i] = lo;
+    }
+    let o = line3(n), t = new Int32Array(n);                        // 上の32bitを16bitずつ2回で並べ、同じ値だけ下の32bitで決める
+    for (const sh of [0, 16]) {
+      const c = new Int32Array(65537);
+      for (let i = 0; i < n; i++) c[(H[i] >>> sh & 0xFFFF) + 1]++;
+      for (let k = 0; k < 65536; k++) c[k + 1] += c[k];
+      for (let i = 0; i < n; i++) { const j = o[i]; t[c[H[j] >>> sh & 0xFFFF]++] = j; }
+      [o, t] = [t, o];
+    }
+    for (let i = 1; i < n; i++) for (let k = i; k > 0 && H[o[k - 1]] === H[o[k]] && W[o[k - 1]] > W[o[k]]; k--) { const x = o[k]; o[k] = o[k - 1]; o[k - 1] = x; }
+    return o.map(i => list[i]);
+  }
+
+  function root(p, i) { while (p[i] !== i) { p[i] = p[p[i]]; i = p[i]; } return i; }
+  function join(p, a, b) { a = root(p, a); b = root(p, b); if (a < b) p[b] = a; else if (b < a) p[a] = b; }   // 番号の小さい方が代表
+  const line3 = n => { const p = new Int32Array(n); for (let i = 0; i < n; i++) p[i] = i; return p; };
+  function pick(F, keep) {
+    let m = 0; for (let i = 0; i < keep.length; i++) if (keep[i]) m++;
+    const o = new Int32Array(3 * m); let k = 0;
+    for (let i = 0; i < keep.length; i++) if (keep[i]) { o[k++] = F[3 * i]; o[k++] = F[3 * i + 1]; o[k++] = F[3 * i + 2]; }
+    return o;
+  }
+  const flip = m => m.map(x => x ? 0 : 1);
+
+  class Grid {                                                      // 点を升目に入れる。升ごとに番号の小さい順
+    constructor(P, n, cell) {
+      const g = this.g = new Int32Array(3 * n), cid = this.cid = new Int32Array(n), at = this.at = new Int32Array(n);
+      let nc = 0, tb = new Int32Array(1 << 14).fill(-1), M = tb.length - 1;
+      for (let i = 0; i < 3 * n; i++) g[i] = Math.floor(P[i] / cell);
+      if (this.blocks(n)) return;
+      for (let i = 0; i < n; i++) {
+        const x = g[3 * i], y = g[3 * i + 1], z = g[3 * i + 2];
+        for (let h = hash3(x, y, z) & M; ; h = h + 1 & M) {
+          const c = tb[h];
+          if (c < 0) { tb[h] = nc; at[nc] = i; cid[i] = nc++; break; }
+          const r = 3 * at[c];
+          if (g[r] === x && g[r + 1] === y && g[r + 2] === z) { cid[i] = c; break; }
+        }
+        if (4 * nc > M) {                                           // 表は升の数に合わせて広げる。点が込み合う時は小さいままなので速い
+          tb = new Int32Array(4 * (M + 1)).fill(-1); M = tb.length - 1;
+          for (let c = 0; c < nc; c++) { const r = 3 * at[c]; let h = hash3(g[r], g[r + 1], g[r + 2]) & M; while (tb[h] >= 0) h = h + 1 & M; tb[h] = c; }
+        }
+      }
+      this.tb = tb; this.M = M;
+      const B = this.B = pow2(8 * nc) - 1, bits = this.bits = new Int32Array((B >>> 5) + 1);      // 升が有るかの印。無い升を探す時に、大きい表を見ずに済む
+      for (let c = 0; c < nc; c++) { const r = 3 * at[c], h = hash3(g[r], g[r + 1], g[r + 2]) & B; bits[h >>> 5] |= 1 << (h & 31); }
+      const st = this.st = new Int32Array(nc + 1);
+      for (let i = 0; i < n; i++) st[cid[i] + 1]++;
+      for (let c = 0; c < nc; c++) st[c + 1] += st[c];
+      const fill = st.slice(), o = this.o = new Int32Array(n); this.pos = new Int32Array(n); this.nc = nc;
+      for (let i = 0; i < n; i++) { const k = fill[cid[i]]++; o[k] = i; this.pos[i] = k; }
+    }
+    blocks(n) {                                                     // かたまりが少なく済む時だけ使う（点が散らばる形では使わない）
+      const { g, cid, at } = this, most = Math.floor(n / 128) + 64, M = pow2(4 * most) - 1, tb = new Int32Array(M + 1).fill(-1), key = this.key = new Int32Array(3 * most), bid = new Int32Array(n); let nb = 0;
+      for (let i = 0; i < n; i++) {
+        const x = g[3 * i] >> 3, y = g[3 * i + 1] >> 3, z = g[3 * i + 2] >> 3;
+        for (let h = hash3(x, y, z) & M; ; h = h + 1 & M) {
+          const b = tb[h];
+          if (b < 0) { if (nb === most) return false; tb[h] = nb; key[3 * nb] = x; key[3 * nb + 1] = y; key[3 * nb + 2] = z; bid[i] = nb++; break; }
+          if (key[3 * b] === x && key[3 * b + 1] === y && key[3 * b + 2] === z) { bid[i] = b; break; }
+        }
+      }
+      const slot = i => bid[i] << 9 | (g[3 * i] & 7) << 6 | (g[3 * i + 1] & 7) << 3 | g[3 * i + 2] & 7, box = this.box = new Int32Array(nb << 9);
+      for (let i = 0; i < n; i++) box[slot(i)]++;
+      let nc = 0; for (let s = 0; s < box.length; s++) if (box[s]) nc++;
+      const st = this.st = new Int32Array(nc + 1), o = this.o = new Int32Array(n), pos = this.pos = new Int32Array(n);
+      for (let s = 0, c = 0; s < box.length; s++) if (box[s]) { st[c + 1] = st[c] + box[s]; box[s] = c++; } else box[s] = -1;
+      const fill = st.slice(); for (let i = 0; i < n; i++) { const c = cid[i] = box[slot(i)], k = fill[c]++; if (k === st[c]) at[c] = i; o[k] = i; pos[i] = k; }
+      this.tb = tb; this.M = M; this.nc = nc; this.last = 0;
+      return true;
+    }
+    find(x, y, z) {
+      if (this.box) {
+        const X = x >> 3, Y = y >> 3, Z = z >> 3, key = this.key; let b = this.last;
+        if (key[3 * b] !== X || key[3 * b + 1] !== Y || key[3 * b + 2] !== Z) for (let h = hash3(X, Y, Z) & this.M; ; h = h + 1 & this.M) { b = this.tb[h]; if (b < 0) return -1; if (key[3 * b] === X && key[3 * b + 1] === Y && key[3 * b + 2] === Z) { this.last = b; break; } }
+        return this.box[b << 9 | (x & 7) << 6 | (y & 7) << 3 | z & 7];
+      }
+      const h0 = hash3(x, y, z), b = h0 & this.B; if (!(this.bits[b >>> 5] >>> (b & 31) & 1)) return -1;
+      for (let h = h0 & this.M; ; h = h + 1 & this.M) {
+        const c = this.tb[h]; if (c < 0) return -1;
+        const r = 3 * this.at[c]; if (this.g[r] === x && this.g[r + 1] === y && this.g[r + 2] === z) return c;
+      }
+    }
+  }
+  const HALF = [];
+  for (let x = 0; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y > 0 || (y === 0 && z > 0)) HALF.push([x, y, z]);
+
+  function closeGroups(P, n, tol) {
+    let w = 0;
+    const Q = new Float64Array(3 * n);
+    for (let a = 0; a < 3; a++) {
+      let m = Infinity; for (let i = a; i < 3 * n; i += 3) if (P[i] < m) m = P[i];
+      for (let i = a; i < 3 * n; i += 3) { const v = Q[i] = P[i] - m; if (v > w) w = v; }
+    }
+    const cell = Math.max(16 * tol, w / (1 << 20)), G = new Grid(Q, n, cell), rim = tol / cell * 1.001;
+    const g = G.g;
+    let left = MAX_MERGE_PAIRS, all = 0; for (let c = 0; c < G.nc; c++) { const m = G.st[c + 1] - G.st[c]; all += m * (m - 1) / 2; }
+    if (all > left) return null;                                    // 1つの升の中の組だけで上限を超える
+    const p = line3(n);
+    const o = G.o, R = new Float64Array(3 * n), t2 = tol * tol; for (let k = 0; k < n; k++) for (let a = 0; a < 3; a++) R[3 * k + a] = Q[3 * o[k] + a];
+    const near = (k, a, b) => { const X = R[3 * k], Y = R[3 * k + 1], Z = R[3 * k + 2]; for (let j = a; j < b; j++) { const x = X - R[3 * j], y = Y - R[3 * j + 1], z = Z - R[3 * j + 2]; if (x * x + y * y + z * z <= t2) join(p, o[k], o[j]); } };
+    for (let k = 0; k < n; k++) {
+      const i = o[k];
+      const end = G.st[G.cid[i] + 1];
+      left -= end - G.pos[i] - 1;
+      if (left < 0) return null;
+      near(k, k + 1, end);
+      const fx = Q[3 * i] / cell - g[3 * i], fy = Q[3 * i + 1] / cell - g[3 * i + 1], fz = Q[3 * i + 2] / cell - g[3 * i + 2], side = (v, f) => v === 0 || (v > 0 ? f >= 1 - rim : f <= rim);
+      for (const s of HALF) {
+        if (!(side(s[0], fx) && side(s[1], fy) && side(s[2], fz))) continue;
+        const c = G.find(g[3 * i] + s[0], g[3 * i + 1] + s[1], g[3 * i + 2] + s[2]); if (c < 0) continue;
+        left -= G.st[c + 1] - G.st[c]; if (left < 0) return null;
+        near(k, G.st[c], G.st[c + 1]);
+      }
+    }
+    // まとまりの代表は、元の道具と同じく「升の順、同じ升なら番号の順」で一番前の点
+    const L = new Float64Array(3 * n).fill(Infinity), H = new Float64Array(3 * n).fill(-Infinity), out = new Int32Array(n), best = new Int32Array(n).fill(-1);
+    for (let i = 0; i < n; i++) {
+      const r = root(p, i), b = 3 * best[r], c = 3 * i;
+      if (b < 0 || (g[c] - g[b] || g[c + 1] - g[b + 1] || g[c + 2] - g[b + 2]) < 0) best[r] = i;
+      for (let a = 0; a < 3; a++) { const x = Q[c + a]; if (x < L[3 * r + a]) L[3 * r + a] = x; if (x > H[3 * r + a]) H[3 * r + a] = x; }
+    }
+    for (let i = 0; i < n; i++) { const r = root(p, i), x = H[3 * r] - L[3 * r], y = H[3 * r + 1] - L[3 * r + 1], z = H[3 * r + 2] - L[3 * r + 2]; out[i] = Math.sqrt(x * x + y * y + z * z) > 2 * tol ? i : best[r]; }
+    return out;
+  }
+
+  // ---------- 光線と三角 ----------
+  class Bvh {
+    constructor(T) {
+      const n = this.n = T.length / 9, c = new Float64Array(3 * n), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      const L = [Infinity, Infinity, Infinity], H = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
+        const x = T[9 * i + a], y = T[9 * i + 3 + a], z = T[9 * i + 6 + a], m = c[3 * i + a] = (x + y + z) / 3;
+        if (m < lo[a]) lo[a] = m; if (m > hi[a]) hi[a] = m;
+        L[a] = Math.min(L[a], x, y, z); H[a] = Math.max(H[a], x, y, z);
+      }
+      const w = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1, key = new Float64Array(n);
+      let M = 4194304, div = 1; while (M < n) { M *= 2; div *= 2; }       // 面が約419万を超える時は、並べ順を粗くして番号の桁を空ける
+      const sp = x => { x = (x | x << 16) & 0x030000FF; x = (x | x << 8) & 0x0300F00F; x = (x | x << 4) & 0x030C30C3; return (x | x << 2) & 0x09249249; };
+      const q = v => Math.floor(v / w * 1023);
+      for (let i = 0; i < n; i++) key[i] = Math.floor(((sp(q(c[3 * i] - lo[0])) | sp(q(c[3 * i + 1] - lo[1])) << 1 | sp(q(c[3 * i + 2] - lo[2])) << 2) >>> 0) / div) * M + i;
+      key.sort();
+      const o = this.order = new Int32Array(n), S = this.T = new Float64Array(9 * n);
+      for (let i = 0; i < n; i++) { const j = o[i] = key[i] % M; for (let k = 0; k < 9; k++) S[9 * i + k] = T[9 * j + k]; }
+      let m = Math.ceil(n / LEAF), box = new Float64Array(6 * m);
+      for (let i = 0; i < m; i++) {
+        for (let a = 0; a < 3; a++) { box[6 * i + a] = Infinity; box[6 * i + 3 + a] = -Infinity; }
+        for (let k = 9 * LEAF * i, e = Math.min(9 * n, k + 9 * LEAF); k < e; k++) { const a = k % 3, v = S[k]; if (v < box[6 * i + a]) box[6 * i + a] = v; if (v > box[6 * i + 3 + a]) box[6 * i + 3 + a] = v; }
+      }
+      this.lv = [box];
+      while (m > 1) {
+        const p = box, k = Math.ceil(m / 2); box = new Float64Array(6 * k);
+        for (let i = 0; i < k; i++) for (let a = 0; a < 6; a++) { const x = p[12 * i + a], y = 2 * i + 1 < m ? p[12 * i + 6 + a] : x; box[6 * i + a] = a < 3 ? Math.min(x, y) : Math.max(x, y); }
+        this.lv.push(box); m = k;
+      }
+      this.pad = 1e-9 * Math.max(H[0] - L[0], H[1] - L[1], H[2] - L[2], 1e-300); this.visits = 0; this.sl = new Int32Array(64); this.si = new Int32Array(64);
+    }
+    // 箱 lo..hi に掛かり、平面（法線 nx,ny,nz・原点からの距離 d）を gap より近くで跨ぐ面を out に集める。flat なら平面では絞らない
+    around(lo, hi, nx, ny, nz, d, gap, flat, out) {
+      const SL = this.sl, SI = this.si, T = this.T, pad = this.pad, ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz); let sp = 1, m = 0; SL[0] = this.lv.length - 1; SI[0] = 0;
+      const x0 = lo[0] - pad, y0 = lo[1] - pad, z0 = lo[2] - pad, x1 = hi[0] + pad, y1 = hi[1] + pad, z1 = hi[2] + pad;
+      while (sp) {
+        const l = SL[--sp], i = SI[sp], b = this.lv[l], q = 6 * i; this.visits++;
+        const a0 = b[q], a1 = b[q + 1], a2 = b[q + 2], b0 = b[q + 3], b1 = b[q + 4], b2 = b[q + 5];
+        if (a0 > x1 || b0 < x0 || a1 > y1 || b1 < y0 || a2 > z1 || b2 < z0) continue;
+        if (!flat && Math.abs(nx * (a0 + b0) + ny * (a1 + b1) + nz * (a2 + b2) - 2 * d) > ax * (b0 - a0) + ay * (b1 - a1) + az * (b2 - a2) + 2 * gap) continue;
+        if (l) { if (12 * i + 6 < this.lv[l - 1].length) { SL[sp] = l - 1; SI[sp++] = 2 * i + 1; } SL[sp] = l - 1; SI[sp++] = 2 * i; continue; }
+        for (let f = i * LEAF, e = Math.min(this.n, f + LEAF); f < e; f++) {
+          if (!flat) {
+            const k = 9 * f, p = nx * T[k] + ny * T[k + 1] + nz * T[k + 2] - d, q = nx * T[k + 3] + ny * T[k + 4] + nz * T[k + 5] - d, r = nx * T[k + 6] + ny * T[k + 7] + nz * T[k + 8] - d;
+            if ((p > gap && q > gap && r > gap) || (p < -gap && q < -gap && r < -gap)) continue;
+          }
+          out[m++] = f;
+        }
+      }
+      return m;
+    }
+    hit(f, P, D) {                                                  // 線分 P..P+D が面 f を通る所。通らなければ -1
+      const T = this.T, k = 9 * f, ax = T[k], ay = T[k + 1], az = T[k + 2], ux = T[k + 3] - ax, uy = T[k + 4] - ay, uz = T[k + 5] - az, vx = T[k + 6] - ax, vy = T[k + 7] - ay, vz = T[k + 8] - az;
+      const px = D[1] * vz - D[2] * vy, py = D[2] * vx - D[0] * vz, pz = D[0] * vy - D[1] * vx;
+      const sx = P[0] - ax, sy = P[1] - ay, sz = P[2] - az, det = ux * px + uy * py + uz * pz, ad = Math.abs(det);
+      if (!(ad > 1e-12 * Math.sqrt((ux * ux + uy * uy + uz * uz) * (vx * vx + vy * vy + vz * vz)))) return -1;
+      const u0 = sx * px + sy * py + sz * pz;
+      if (!(u0 * Math.sign(det) >= -1e-12 * ad && Math.abs(u0) <= (1 + 1e-12) * ad)) return -1;
+      const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux;
+      const u = u0 / det, v = (D[0] * qx + D[1] * qy + D[2] * qz) / det, t = (vx * qx + vy * qy + vz * qz) / det;
+      return v >= -1e-12 && u + v <= 1 + 1e-12 && t > 0 && t < 1 ? t : -1;
+    }
+  }
+
+  // 決まった向き D の光線を、点 P から出した時に当たる面を探す。D に垂直な平面へ写した点を升に分けておく
+  class Shadow {
+    constructor(P, n, D, T, big) {                                  // big: 一番大きい座標（丸めの分を決める）
+      const a = Math.abs(D[0]) < 0.6 ? [1, 0, 0] : [0, 1, 0], u = [a[1] * D[2] - a[2] * D[1], a[2] * D[0] - a[0] * D[2], a[0] * D[1] - a[1] * D[0]], l = Math.hypot(...u);
+      const U = u.map(x => x / l), W = [D[1] * U[2] - D[2] * U[1], D[2] * U[0] - D[0] * U[2], D[0] * U[1] - D[1] * U[0]];
+      Object.assign(this, { P, D, U, W, T, work: 0 });
+      const X = new Float64Array(n), Y = new Float64Array(n); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const x = X[i] = P[3 * i] * U[0] + P[3 * i + 1] * U[1] + P[3 * i + 2] * U[2], y = Y[i] = P[3 * i] * W[0] + P[3 * i + 1] * W[1] + P[3 * i + 2] * W[2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      const m = this.m = Math.max(1, Math.min(256, Math.ceil(Math.sqrt(n)))), pad = this.pad = 1e-9 * big;      // pad: 丸めの分だけ影を太らせる
+      this.x0 = x0; this.y0 = y0; this.sx = m / ((x1 - x0) || pad); this.sy = m / ((y1 - y0) || pad); this.h = ((y1 - y0) || pad) / m;
+      const cell = new Int32Array(n), st = this.st = new Int32Array(m * m + 1);
+      for (let i = 0; i < n; i++) { cell[i] = this.row(Y[i]) * m + this.col(X[i]); st[cell[i] + 1]++; }
+      for (let i = 0; i < m * m; i++) st[i + 1] += st[i];
+      const o = this.o = new Int32Array(n), at = st.slice(), XY = this.XY = new Float64Array(2 * n);
+      for (let i = 0; i < n; i++) { const j = at[cell[i]]++; o[j] = i; XY[2 * j] = X[i]; XY[2 * j + 1] = Y[i]; }
+    }
+    col(x) { const c = Math.floor((x - this.x0) * this.sx); return c < 0 ? 0 : c >= this.m ? this.m - 1 : c; }
+    row(y) { const c = Math.floor((y - this.y0) * this.sy); return c < 0 ? 0 : c >= this.m ? this.m - 1 : c; }
+    each(k, fn) {                                                   // k: 面の先頭の位置。当たる点の番号ごとに fn を呼ぶ
+      const { T, U, W, D, P, m, st, o, XY, pad, h } = this;
+      const ax = T[k], ay = T[k + 1], az = T[k + 2], bx = T[k + 3], by = T[k + 4], bz = T[k + 5], cx = T[k + 6], cy = T[k + 7], cz = T[k + 8];
+      const X0 = ax * U[0] + ay * U[1] + az * U[2], Y0 = ax * W[0] + ay * W[1] + az * W[2], X1 = bx * U[0] + by * U[1] + bz * U[2], Y1 = bx * W[0] + by * W[1] + bz * W[2], X2 = cx * U[0] + cy * U[1] + cz * U[2], Y2 = cx * W[0] + cy * W[1] + cz * W[2];
+      const xl = Math.min(X0, X1, X2) - pad, xh = Math.max(X0, X1, X2) + pad, yl = Math.min(Y0, Y1, Y2) - pad, yh = Math.max(Y0, Y1, Y2) + pad;
+      let work = 1;
+      const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az, px = D[1] * vz - D[2] * vy, py = D[2] * vx - D[0] * vz, pz = D[0] * vy - D[1] * vx;
+      const det = ux * px + uy * py + uz * pz, ad = Math.abs(det), sd = Math.sign(det);
+      if (ad > 1e-12 * Math.sqrt((ux * ux + uy * uy + uz * uz) * (vx * vx + vy * vy + vz * vz))) for (let r = this.row(yl), re = this.row(yh); r <= re; r++) {
+        // この段の帯の中で、影が横にどこからどこまで有るか
+        const b0 = r ? this.y0 + r * h - 2 * pad - 1e-6 * h : -Infinity, b1 = r < m - 1 ? this.y0 + (r + 1) * h + 2 * pad + 1e-6 * h : Infinity; let l = Infinity, g = -Infinity;
+        for (let e = 0; e < 3; e++) {
+          const p = e === 0 ? X0 : e === 1 ? X1 : X2, q = e === 0 ? Y0 : e === 1 ? Y1 : Y2, p2 = e === 0 ? X1 : e === 1 ? X2 : X0, q2 = e === 0 ? Y1 : e === 1 ? Y2 : Y0;
+          if (Math.max(q, q2) < b0 || Math.min(q, q2) > b1) continue;
+          let s = p, t = p2;
+          if (q !== q2) {
+            const w = (p2 - p) / (q2 - q);
+            if (q < b0) s = p + (b0 - q) * w; else if (q > b1) s = p + (b1 - q) * w;
+            if (q2 < b0) t = p + (b0 - q) * w; else if (q2 > b1) t = p + (b1 - q) * w;
+          }
+          if (s < l) l = s; if (t < l) l = t; if (s > g) g = s; if (t > g) g = t;
+        }
+        work += 4; if (!(l <= g)) continue;
+        const L = Math.max(l - 2 * pad, xl), H = Math.min(g + 2 * pad, xh), i1 = st[r * m + this.col(H) + 1];
+        for (let i = st[r * m + this.col(L)]; i < i1; i++) {
+          work++; const x = XY[2 * i], y = XY[2 * i + 1]; if (x < L || x > H || y < yl || y > yh) continue;
+          // ここから先は Bvh.hits と同じ式
+          work += 4; const c = o[i], sx = P[3 * c] - ax, sy = P[3 * c + 1] - ay, sz = P[3 * c + 2] - az, u0 = sx * px + sy * py + sz * pz;
+          if (!(u0 * sd >= -1e-12 * ad && Math.abs(u0) <= (1 + 1e-12) * ad)) continue;
+          const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, u = u0 / det, v = (D[0] * qx + D[1] * qy + D[2] * qz) / det;
+          if (v >= -1e-12 && u + v <= 1 + 1e-12 && (vx * qx + vy * qy + vz * qz) / det > 0) fn(c);
+        }
+      }
+      this.work += work;
+    }
+  }
+
+  // ---------- 形 ----------
+  class Mesh {
+    constructor(tri, nor, single) {
+      const [V, F] = weld(tri); this.single = single;               // single: 元の数が float32（バイナリ形式）
+      this.V = V; this.nv = V.length / 3; this.merged = this.dropped = 0;
+      this.place(F);
+      this.mergeMm = Math.min(MERGE, MERGE * this.diag);
+      this.degenerateFaces(F);
+      this.normals(F, nor);
+      this.keep(pick(F, flip(this.pinched)));
+      if (!this.closed) this.secondLook(F);
+      this.loops_();
+      this.shells_();
+    }
+    get closed() { return this.F.length > 0 && this.openEdges === 0; }
+
+    place(F) {
+      const n = F.length / 3, used = this.used = new Uint8Array(this.nv); let any = false;
+      for (let i = 0; i < n; i++) { const a = F[3 * i], b = F[3 * i + 1], c = F[3 * i + 2]; if (a !== b && b !== c && c !== a) { used[a] = used[b] = used[c] = 1; any = true; } }
+      if (!any) for (const v of F) used[v] = 1;
+      const V = this.V, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; let big = 0;
+      for (let i = 0; i < this.nv; i++) if (used[i]) for (let a = 0; a < 3; a++) { const x = V[3 * i + a]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; if (Math.abs(x) > big) big = Math.abs(x); }
+      this.lo = lo; this.hi = hi; this.extent = hi.map((h, a) => h - lo[a]);
+      this.diag = Math.sqrt(this.extent[0] ** 2 + this.extent[1] ** 2 + this.extent[2] ** 2);
+      this.noise = big * 2 ** -23;                                  // float32 の一目盛り。これより細かい差は STL では意味が無い
+      const C = this.C = new Float64Array(V.length); for (let i = 0; i < V.length; i++) C[i] = V[i] - lo[i % 3];
+    }
+    keep(F) { this.duplicatesOf(F); this.edges(); }
+    secondLook(F) {                                                 // つぶれた面を除く、または近い点をまとめると閉じるか
+      const first = { ...this };
+      if (this.withoutFlat(F)) return;
+      Object.assign(this, first);
+      const seen = new Uint8Array(this.nv), u = []; for (const v of this.one) if (!seen[v]) { seen[v] = 1; u.push(v); }
+      const o = this.hashed = hashOrder(this.V, u, this.single);
+      if (o.length && this.mergeMm > 0) {
+        const P = new Float64Array(3 * o.length); o.forEach((v, i) => { for (let a = 0; a < 3; a++) P[3 * i + a] = this.V[3 * v + a]; });
+        const g = closeGroups(P, o.length, this.mergeMm);
+        if (g && g.some((x, i) => x !== i)) {
+          const ids = line3(this.nv); let merged = 0;
+          o.forEach((v, i) => { ids[v] = o[g[i]]; if (g[i] !== i) merged++; });
+          const F2 = F.map(v => ids[v]);
+          this.place(F2); this.degenerateFaces(F2);
+          this.keep(pick(F2, flip(this.pinched)));
+          if (this.closed || this.withoutFlat(F2)) { this.merged = merged; return; }
+        }
+      }
+      Object.assign(this, first);
+    }
+    withoutFlat(F) {
+      const flat = this.flat, p = this.pinched; let some = false, all = true, n = 0;
+      for (let i = 0; i < flat.length; i++) { if (flat[i]) { n++; if (!p[i]) some = true; } else all = false; }
+      if (!some || all) return false;
+      if (this.openEdges > 3 * n) return false;                     // 1枚除いて変わる辺は3本まで。開いた辺がそれより多ければ閉じない
+      const G = pick(F, flip(flat));
+      this.keep(G);
+      if (!this.closed) return false;
+      this.dropped = n; this.place(G);
+      return true;
+    }
+
+    degenerateFaces(F) {
+      const n = F.length / 3, C = this.C, flat = this.flat = new Uint8Array(n), pin = this.pinched = new Uint8Array(n);
+      this.degenerate = 0; this.dropped = 0; const lim = 2 * this.noise;
+      for (let i = 0; i < n; i++) {
+        const a = 3 * F[3 * i], b = 3 * F[3 * i + 1], c = 3 * F[3 * i + 2];
+        const ux = C[b] - C[a], uy = C[b + 1] - C[a + 1], uz = C[b + 2] - C[a + 2], vx = C[c] - C[a], vy = C[c + 1] - C[a + 1], vz = C[c + 2] - C[a + 2], wx = C[c] - C[b], wy = C[c + 1] - C[b + 1], wz = C[c + 2] - C[b + 2];
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+        const l2 = Math.max(ux * ux + uy * uy + uz * uz, wx * wx + wy * wy + wz * wz, vx * vx + vy * vy + vz * vz);
+        if (a === b || b === c || c === a) { pin[i] = 1; this.dropped++; }
+        if (pin[i] || Math.sqrt(x * x + y * y + z * z) <= lim * Math.sqrt(l2)) { flat[i] = 1; this.degenerate++; }
+      }
+    }
+    normals(F, N) {
+      const n = F.length / 3, C = this.C; let bad = 0;
+      for (let i = 0; i < n; i++) if (!this.flat[i]) {
+        const a = 3 * F[3 * i], b = 3 * F[3 * i + 1], c = 3 * F[3 * i + 2];
+        const ux = C[b] - C[a], uy = C[b + 1] - C[a + 1], uz = C[b + 2] - C[a + 2], vx = C[c] - C[a], vy = C[c + 1] - C[a + 1], vz = C[c + 2] - C[a + 2];
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, p = N[3 * i], q = N[3 * i + 1], r = N[3 * i + 2];
+        if (!(p * x + q * y + r * z >= 0.5 * Math.sqrt(p * p + q * q + r * r) * Math.sqrt(x * x + y * y + z * z))) bad++;
+      }
+      this.normalMismatch = bad;
+    }
+
+    duplicatesOf(F) {
+      const n = F.length / 3, tb = table(n), M = tb.length - 1, S = new Int32Array(3 * n), ev = new Int8Array(n), grp = new Int32Array(n), rep = [], net = [];
+      let dup = 0;
+      for (let i = 0; i < n; i++) {
+        const a = F[3 * i], b = F[3 * i + 1], c = F[3 * i + 2], lo = Math.min(a, b, c), hi = Math.max(a, b, c), mid = a + b + c - lo - hi;
+        S[3 * i] = lo; S[3 * i + 1] = mid; S[3 * i + 2] = hi;
+        ev[i] = (a === lo && b === mid) || (b === lo && c === mid) || (c === lo && a === mid) ? 1 : -1;
+        for (let h = hash3(lo, mid, hi) & M; ; h = h + 1 & M) {
+          const g = tb[h];
+          if (g < 0) { tb[h] = rep.length; grp[i] = rep.length; rep.push(i); net.push(ev[i]); break; }
+          const r = 3 * rep[g];
+          if (S[r] === lo && S[r + 1] === mid && S[r + 2] === hi) { grp[i] = g; net[g] += ev[i]; dup++; break; }
+        }
+      }
+      this.duplicates = dup;
+      if (!dup) { this.F = F; return; }
+      const taken = new Uint8Array(rep.length), keep = new Uint8Array(n);       // 同じ向きは1枚残し、逆向きの組は打ち消す
+      for (let i = 0; i < n; i++) { const g = grp[i]; if (!taken[g] && ev[i] === Math.sign(net[g])) { taken[g] = 1; keep[i] = 1; } }
+      this.F = pick(F, keep);
+    }
+
+    edges() {
+      const F = this.F, nf = F.length / 3, nh = 3 * nf;
+      this.openEdges = this.branchEdges = this.touchEdges = 0; this.one = []; this.nf = nf;
+      const tb = table(nh / 2 + 8 | 0), nxt = this.nxt = new Int32Array(nh).fill(-1), dir = this.dir = new Int8Array(nh);
+      let head = new Int32Array(nh), tail = new Int32Array(nh), cnt = new Int32Array(nh), net = new Int32Array(nh), ne = 0, tab = tb, M = tb.length - 1;
+      const A = new Int32Array(nh), B = new Int32Array(nh);
+      for (let i = 0; i < nh; i++) {
+        const j = i % 3 === 2 ? i - 2 : i + 1, s = F[i], e = F[j], a = Math.min(s, e), b = Math.max(s, e);
+        dir[i] = s < e ? 1 : -1;
+        if (2 * ne > M) {                                           // 表が込んだら広げる
+          tab = new Int32Array(2 * (M + 1)).fill(-1); M = tab.length - 1;
+          for (let k = 0; k < ne; k++) { let h = hash3(A[k], B[k], 7) & M; while (tab[h] >= 0) h = h + 1 & M; tab[h] = k; }
+        }
+        for (let h = hash3(a, b, 7) & M; ; h = h + 1 & M) {
+          const k = tab[h];
+          if (k < 0) { tab[h] = ne; A[ne] = a; B[ne] = b; head[ne] = tail[ne] = i; cnt[ne] = 1; net[ne++] = dir[i]; break; }
+          if (A[k] === a && B[k] === b) { nxt[tail[k]] = i; tail[k] = i; cnt[k]++; net[k] += dir[i]; break; }
+        }
+      }
+      for (let k = 0; k < ne; k++) {
+        if (cnt[k] === 1) { const i = head[k]; this.openEdges++; this.one.push(F[i], F[i % 3 === 2 ? i - 2 : i + 1]); }
+        else if (cnt[k] > 2) { if (net[k]) this.branchEdges++; else this.touchEdges++; }
+      }
+      this.head = head; this.cnt = cnt; this.ne = ne;
+    }
+
+    loops_() {
+      const one = this.one, m = one.length / 2; this.loops = []; this.openLoops = 0; this.isOpen = new Uint8Array(this.nv);
+      if (!m) return;
+      const p = line3(this.nv), V = this.V, num = new Int32Array(this.nv).fill(-1), E = [], len = [], X = [];
+      for (let i = 0; i < m; i++) { join(p, one[2 * i], one[2 * i + 1]); this.isOpen[one[2 * i]] = this.isOpen[one[2 * i + 1]] = 1; }
+      for (let i = 0; i < m; i++) {
+        const a = 3 * one[2 * i], b = 3 * one[2 * i + 1], r = root(p, one[2 * i]);
+        let g = num[r]; if (g < 0) { g = num[r] = E.length; E.push(0); len.push(0); X.push(0, 0, 0); }
+        E[g]++; len[g] += Math.sqrt((V[a] - V[b]) ** 2 + (V[a + 1] - V[b + 1]) ** 2 + (V[a + 2] - V[b + 2]) ** 2);
+        for (let k = 0; k < 3; k++) X[3 * g + k] += (V[a + k] + V[b + k]) / 2;
+      }
+      this.openLoops = E.length;
+      const at = Float64Array.from(len).sort()[Math.max(0, E.length - LISTED)], big = [];   // 長い順に LISTED 個
+      for (let g = 0; g < E.length; g++) if (len[g] >= at) big.push({ edges: E[g], length: len[g], center: [0, 1, 2].map(k => X[3 * g + k] / E[g]) });
+      this.loops = big.sort((a, b) => b.length - a.length || a.center[0] - b.center[0] || a.center[1] - b.center[1] || a.center[2] - b.center[2]).slice(0, LISTED);
+    }
+
+    shells_() {
+      const { F, C, nf } = this;
+      Object.assign(this, { flipped: 0, shells: 0, cavities: 0, parts: 0, nestedChecked: true, cut: false, cutPairs: false, effort: MAX_WORK, mobius: false, crossing: 0, maybeOverlap: 0, volume: 0, area: 0 });
+      if (!nf) return;
+      const T = this.T = new Float64Array(9 * nf), N = this.N = new Float64Array(3 * nf), area = this.faceArea = new Float64Array(nf), vol = new Float64Array(nf);
+      let vs = 0, vc = 0, as = 0;
+      for (let i = 0; i < nf; i++) {
+        const k = 9 * i; for (let j = 0; j < 3; j++) { const v = 3 * F[3 * i + j]; T[k + 3 * j] = C[v]; T[k + 3 * j + 1] = C[v + 1]; T[k + 3 * j + 2] = C[v + 2]; }
+        const ux = T[k + 3] - T[k], uy = T[k + 4] - T[k + 1], uz = T[k + 5] - T[k + 2], vx = T[k + 6] - T[k], vy = T[k + 7] - T[k + 1], vz = T[k + 8] - T[k + 2];
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, ln = Math.sqrt(x * x + z * z + y * y), d = ln || 1;     // 足す順も元と同じ。面積の最後の1桁で、入れ子を見る面の選び方が替わる
+        N[3 * i] = x / d; N[3 * i + 1] = y / d; N[3 * i + 2] = z / d; area[i] = ln / 2; as += ln / 2;
+        const w = vol[i] = T[k] * x + T[k + 1] * y + T[k + 2] * z, s = vs + w; vc += Math.abs(vs) >= Math.abs(w) ? vs - s + w : w - s + vs; vs = s;
+      }
+      this.area = as; this.volume = (vs + vc) / 6;
+      // 向き: 2枚だけで共有する辺をたどり、隣と逆を向く面に印を付ける
+      const { head, nxt, cnt, dir, ne } = this, up = line3(2 * nf), sh = line3(nf);
+      for (let e = 0; e < ne; e++) {
+        const i = head[e], a = i / 3 | 0;
+        if (cnt[e] === 2) { const j = nxt[i], b = j / 3 | 0, s = dir[i] === dir[j]; join(up, a, s ? b + nf : b); join(up, a + nf, s ? b : b + nf); }
+        for (let h = i, j; (j = nxt[h]) >= 0; h = j) join(sh, h / 3 | 0, j / 3 | 0);
+      }
+      const patch = new Int32Array(nf), sg = new Int8Array(nf), num = new Int32Array(2 * nf).fill(-1), pv = [], nturn = [], nall = [];
+      for (let i = 0; i < nf; i++) {
+        const a = root(up, i), b = root(up, i + nf), id = Math.min(a, b); if (a === b) this.mobius = true;
+        let p = num[id]; if (p < 0) { p = num[id] = pv.length; pv.push(0); nturn.push(0); nall.push(0); }
+        const t = a > b; patch[i] = p; sg[i] = t ? -1 : 1; pv[p] += vol[i] * sg[i]; if (t) nturn[p]++; nall[p]++;
+      }
+      const np = pv.length, closed = new Uint8Array(np).fill(1);
+      for (let p = 0; p < np; p++) pv[p] /= 6;
+      for (let e = 0; e < ne; e++) if (cnt[e] === 1) closed[patch[head[e] / 3 | 0]] = 0;
+      else if (cnt[e] > 2) {
+        const bal = new Map();
+        for (let h = head[e]; h >= 0; h = nxt[h]) { const f = h / 3 | 0; bal.set(patch[f], (bal.get(patch[f]) || 0) + dir[h] * sg[f]); }
+        for (const [p, b] of bal) if (b) closed[p] = 0;
+      }
+      const boxes = (g, n) => {
+        const lo = new Float64Array(3 * n).fill(Infinity), hi = new Float64Array(3 * n).fill(-Infinity);
+        for (let i = 0; i < nf; i++) for (let k = 0; k < 9; k++) { const q = 3 * g[i] + k % 3, x = T[9 * i + k]; if (x < lo[q]) lo[q] = x; if (x > hi[q]) hi[q] = x; }
+        return [lo, hi];
+      };
+      let depth = new Int32Array(np);
+      if (np > 1) { const [lo, hi] = boxes(patch, np); [depth, this.crossing] = this.nesting(patch, np, closed, pv, sg, lo, hi); }
+      for (let p = 0; p < np; p++) {
+        const want = depth[p] % 2 ? -1 : 1;
+        this.flipped += closed[p] && pv[p] !== 0 && !this.cut ? (Math.sign(pv[p]) === want ? nturn[p] : nall[p] - nturn[p]) : Math.min(nturn[p], nall[p] - nturn[p]);
+      }
+      // 部品: 辺でつながる面のまとまり。空洞の壁は数えない
+      const sid = new Int32Array(nf), first = [], sdep = [], seen = new Int32Array(nf).fill(-1);
+      for (let i = 0; i < nf; i++) {
+        const r = root(sh, i); if (seen[r] < 0) { seen[r] = first.length; first.push(np); sdep.push(Infinity); }
+        const s = sid[i] = seen[r]; first[s] = Math.min(first[s], patch[i]); sdep[s] = Math.min(sdep[s], depth[patch[i]]);
+      }
+      this.shells = first.length;
+      const ps = []; for (let s = 0; s < first.length; s++) if (sdep[s] % 2 === 1 && closed[first[s]]) this.cavities++; else ps.push(s);
+      this.parts = ps.length;
+      if (ps.length > MAX_SHELLS_OVERLAP) this.nestedChecked = false;
+      else if (ps.length > 1) {
+        const [L, H] = boxes(sid, first.length), pairs = [], g = 8 * this.noise;
+        for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+          const a = 3 * ps[i], b = 3 * ps[j]; let ok = true;
+          for (let k = 0; k < 3 && ok; k++) ok = Math.min(H[a + k], H[b + k]) - Math.max(L[a + k], L[b + k]) > g;
+          if (ok) pairs.push([ps[i], ps[j]]);
+        }
+        this.cutting(sid, L, H, pairs);
+      }
+    }
+
+    // 閉じた殻が、いくつの閉じた殻の中に有るか（光線の交わりの偶奇）。答えは元の道具と同じで、たどり方だけが違う:
+    // 光線は3方向しか無いので、方向ごとに点を平面へ写して升に分け、面の影に入る点だけを調べる。細長い面が多くても遅くならない
+    nesting(patch, np, closed, pv, sg, lo, hi) {
+      const depth = new Int32Array(np), ids = []; for (let p = 0; p < np; p++) if (closed[p]) ids.push(p);
+      if (ids.length < 2) return [depth, 0];
+      if (ids.length > MAX_SHELLS_NESTED) { this.nestedChecked = false; return [depth, 0]; }
+      const { T, N, faceArea: A, nf } = this, k = Math.max(1, Math.min(8, Math.floor(4000 / ids.length))), n = ids.length * k;
+      const st = new Int32Array(np + 1), mem = new Int32Array(nf); for (let i = 0; i < nf; i++) st[patch[i] + 1]++;
+      for (let p = 0; p < np; p++) st[p + 1] += st[p];
+      const put = st.slice(); for (let i = 0; i < nf; i++) mem[put[patch[i]]++] = i;
+      const P = new Float64Array(3 * n), who = new Int32Array(n); let c = 0;
+      for (const i of ids) {
+        let m = mem.subarray(st[i], st[i + 1]);
+        if (k > 1) m = Array.from(m).sort((a, b) => A[b] - A[a] || a - b); else { let g = m[0]; for (const f of m) if (A[f] > A[g]) g = f; m = [g]; }
+        for (let j = 0; j < k; j++, c++) {
+          const f = m[Math.floor((m.length - 1) * j / Math.max(k - 1, 1))], s = sg[f] * (pv[i] < 0 ? -1 : 1), step = Math.max(1e-3 * Math.sqrt(A[f]), 4 * this.noise);
+          who[c] = i; for (let a = 0; a < 3; a++) P[3 * c + a] = (T[9 * f + a] + T[9 * f + 3 + a] + T[9 * f + 6 + a]) / 3 - N[3 * f + a] * s * step;
+        }
+      }
+      const G = [[0.5377, 0.2113, 0.8161], [-0.3331, 0.7719, -0.5412], [0.117, -0.861, 0.4953]].map(d => { const l = Math.hypot(...d); return d.map(x => x / l); });
+      let big = 1e-300, work = 0; for (let i = 0; i < T.length; i++) { const v = Math.abs(T[i]); if (v > big) big = v; }
+      const wide = 16 * this.noise + 1e-9 * big, byX = Float64Array.from({ length: n }, (_, i) => P[3 * i]), ox = line3(n).sort((a, b) => byX[a] - byX[b]);
+      const SX = new Float64Array(n), SY = new Float64Array(n), SZ = new Float64Array(n); for (let i = 0; i < n; i++) { const c = 3 * ox[i]; SX[i] = P[c]; SY[i] = P[c + 1]; SZ[i] = P[c + 2]; }
+      const from = v => { let a = 0, b = n; while (a < b) { const m = a + b >> 1; if (SX[m] < v) a = m + 1; else b = m; } return a; };
+      const whole = G.map(d => new Shadow(P, n, d, T, big)), cand = new Int32Array(n), inside = new Uint8Array(n);
+      const odd = new Uint8Array(n), vote = new Uint8Array(n), near = new Int32Array(n), hit = new Int32Array(n), inq = new Int32Array(np), cross = new Set();
+      for (const q of ids) {
+        let nh = 0;
+        // まず全部の点の表で数える。手数がかさむ殻だけ、箱に入っている点に絞って数え直す
+        for (let way = 0, again = true; again; way = 1) {
+          again = false; let g3 = whole, nc = 0, few = false;
+          if (way) {
+            const x1 = hi[3 * q] + wide, y0 = lo[3 * q + 1] - wide, y1 = hi[3 * q + 1] + wide, z0 = lo[3 * q + 2] - wide, z1 = hi[3 * q + 2] + wide, i0 = from(lo[3 * q] - wide); let i1 = i0;
+            for (; i1 < n && SX[i1] <= x1; i1++) if (SY[i1] >= y0 && SY[i1] <= y1 && SZ[i1] >= z0 && SZ[i1] <= z1 && who[ox[i1]] !== q) cand[nc++] = ox[i1];
+            work += i1 - i0; if (!nc) break;
+            few = nc < 0.7 * n && nc < 8 * (st[q + 1] - st[q]);             // few: 箱の中の点だけの小さい表を作る方が安い
+            if (few) { const Q = new Float64Array(3 * nc); for (let i = 0; i < nc; i++) for (let a = 0; a < 3; a++) Q[3 * i + a] = P[3 * cand[i] + a]; g3 = G.map(d => new Shadow(Q, nc, d, T, big)); work += 30 * nc; }
+            else for (let i = 0; i < nc; i++) inside[cand[i]] = 1;
+          }
+          const w0 = work, all = !way, on = few ? j => { const c = cand[j]; if (!(odd[c] & 2)) near[nn++] = c; odd[c] = odd[c] ^ 1 | 2; } : c => { if (who[c] === q || !(all || inside[c])) return; if (!(odd[c] & 2)) near[nn++] = c; odd[c] = odd[c] ^ 1 | 2; }; let nn = 0;
+          for (const g of g3) {
+            nn = 0;
+            for (let e = st[q]; e < st[q + 1]; e++) {
+              g.each(9 * mem[e], on);
+              if (work + g.work > this.effort) { this.cut = true; this.effort = 0; return [depth.fill(0), cross.size]; }
+              if (all && work + g.work - w0 > 4 * n) { again = true; break; }
+            }
+            work += g.work; g.work = 0;
+            if (again) { for (let i = 0; i < nn; i++) odd[near[i]] = 0; for (let i = 0; i < nh; i++) vote[hit[i]] = 0; nh = 0; break; }
+            for (let i = 0; i < nn; i++) { const c = near[i]; if (odd[c] & 1) { if (!vote[c]) hit[nh++] = c; vote[c]++; } odd[c] = 0; }
+          }
+          if (way && !few) for (let i = 0; i < nc; i++) inside[cand[i]] = 0;
+        }
+        const who2 = [];
+        for (let i = 0; i < nh; i++) { const c = hit[i]; if (vote[c] >= 2) { if (!inq[who[c]]) who2.push(who[c]); inq[who[c]]++; } vote[c] = 0; }
+        for (const i of who2) {
+          let ok = inq[i] === k; inq[i] = 0;
+          for (let a = 0; a < 3 && ok; a++) ok = lo[3 * i + a] >= lo[3 * q + a] && hi[3 * i + a] <= hi[3 * q + a];
+          if (ok) depth[i]++; else cross.add(Math.min(i, q) * np + Math.max(i, q));
+        }
+        if (cross.size > MAX_CROSS) { this.cut = true; this.effort = 0; return [depth.fill(0), cross.size]; }
+      }
+      this.effort -= work;
+      return [depth, cross.size];
+    }
+
+    cutting(sid, L, H, pairs) {                                     // 片方の辺が、もう片方の面の内側を通るか
+      if (!pairs.length) return;
+      if (pairs.length > MAX_PAIRS) { this.maybeOverlap = pairs.length; return; }
+      // 答えは元の道具と同じで、探す相手だけを絞る: 線分は片方の部品の面の上に有るので、当たる所は必ず2つの部品の箱が重なる範囲に有る。
+      // その範囲に掛かる相手の面だけで小さい木を作る（丸めの分だけ範囲を太らせる）
+      const { T, N, nf } = this, eps = 8 * this.noise, wide = 16 * this.noise + 1e-9 * this.diag; let budget = MAX_EDGES, found = 0, visits = 0;
+      const bl = [0, 0, 0], bh = [0, 0, 0]; let got = new Int32Array(1024);
+      // とても細い面は、法線が丸めで当てにならないので、平面では絞らない
+      const thin = f => { const k = 9 * f; let l = 0; for (let i = 0; i < 3; i++) { const p = k + 3 * i, q = k + (3 * i + 3) % 9; l = Math.max(l, (T[p] - T[q]) ** 2 + (T[p + 1] - T[q + 1]) ** 2 + (T[p + 2] - T[q + 2]) ** 2); } return !(this.faceArea[f] > 1e-8 * l); };
+      const ns = L.length / 3, st = new Int32Array(ns + 1), mem = new Int32Array(nf);
+      for (let i = 0; i < nf; i++) st[sid[i] + 1]++;
+      for (let i = 0; i < ns; i++) st[i + 1] += st[i];
+      const put = st.slice(); for (let i = 0; i < nf; i++) mem[put[sid[i]]++] = i;
+      for (const [a, b] of pairs) {
+        const lo = [0, 1, 2].map(k => Math.max(L[3 * a + k], L[3 * b + k])), hi = [0, 1, 2].map(k => Math.min(H[3 * a + k], H[3 * b + k])), fs = [], cand = [[], []];
+        for (const s of [a, b]) for (let e = st[s]; e < st[s + 1]; e++) {
+          const i = mem[e]; let ok = true, near = true;
+          for (let k = 0; k < 3 && near; k++) { const x = T[9 * i + k], y = T[9 * i + 3 + k], z = T[9 * i + 6 + k], l = Math.min(x, y, z), h = Math.max(x, y, z); if (!(l <= hi[k] && h >= lo[k])) ok = false; near = l <= hi[k] + wide && h >= lo[k] - wide; }
+          if (near) { cand[s === a ? 0 : 1].push(i); if (ok) fs.push(i); }
+        }
+        budget -= 6 * fs.length;
+        if (budget < 0) { this.maybeOverlap++; continue; }
+        const most = Math.max(cand[0].length, cand[1].length); if (most > got.length) got = new Int32Array(2 * most);
+        if (!cand[0].length || !cand[1].length) continue;
+        const trees = cand.map(c => { const S = new Float64Array(9 * c.length); for (let i = 0; i < c.length; i++) for (let k = 0; k < 9; k++) S[9 * i + k] = T[9 * c[i] + k]; return new Bvh(S); });
+        let through = false, sure = false;
+        for (const f of fs) {
+          if (sure) break;
+          if ((visits + trees[0].visits + trees[1].visits) * VISIT > this.effort) { this.cutPairs = true; break; }
+          const k = 9 * f, other = sid[f] === a ? 1 : 0, tree = trees[other], nx = N[3 * f], ny = N[3 * f + 1], nz = N[3 * f + 2], fd = nx * T[k] + ny * T[k + 1] + nz * T[k + 2];
+          for (let m = 0; m < 3; m++) { bl[m] = Math.min(T[k + m], T[k + 3 + m], T[k + 6 + m]); bh[m] = Math.max(T[k + m], T[k + 3 + m], T[k + 6 + m]); }
+          const near = tree.around(bl, bh, nx, ny, nz, fd, eps, thin(f), got);
+          for (let h = 0; h < near && !sure; h++) {
+            const g = cand[other][tree.order[got[h]]], G0 = N[3 * g], G1 = N[3 * g + 1], G2 = N[3 * g + 2], gk = 9 * g;
+            if (!thin(g)) {
+              const gd = G0 * T[gk] + G1 * T[gk + 1] + G2 * T[gk + 2], p = G0 * T[k] + G1 * T[k + 1] + G2 * T[k + 2] - gd, q = G0 * T[k + 3] + G1 * T[k + 4] + G2 * T[k + 5] - gd, r = G0 * T[k + 6] + G1 * T[k + 7] + G2 * T[k + 8] - gd;
+              if ((p > eps && q > eps && r > eps) || (p < -eps && q < -eps && r < -eps)) continue;
+            }
+            tree.visits += 8;                                       // 線分6本の計算は、木の8歩ぶんに当たる
+            for (let c = 0; c < 6 && !sure; c++) {
+              const v = (j, k) => T[9 * f + 3 * (j % 3) + k], P = [v(c % 3, 0), v(c % 3, 1), v(c % 3, 2)];
+              const D = [0, 1, 2].map(k => (c < 3 ? v(c + 1, k) : (v(c + 1, k) + v(c + 2, k)) / 2) - P[k]), ln = Math.sqrt(D[0] ** 2 + D[1] ** 2 + D[2] ** 2), t = tree.hit(got[h], P, D);
+              if (!(t > 0 && t * ln > eps && (1 - t) * ln > eps)) continue;
+              through = true;
+              const X = [0, 1, 2].map(k => P[k] + D[k] * t); let ok = true;
+              for (let j = 0; j < 3 && ok; j++) {
+                const p = 9 * g + 3 * j, q = 9 * g + 3 * ((j + 1) % 3), e = [T[q] - T[p], T[q + 1] - T[p + 1], T[q + 2] - T[p + 2]], w = [X[0] - T[p], X[1] - T[p + 1], X[2] - T[p + 2]];
+                ok = (e[1] * w[2] - e[2] * w[1]) * N[3 * g] + (e[2] * w[0] - e[0] * w[2]) * N[3 * g + 1] + (e[0] * w[1] - e[1] * w[0]) * N[3 * g + 2] > eps * Math.sqrt(e[0] ** 2 + e[1] ** 2 + e[2] ** 2);
+              }
+              if (ok) sure = true;
+            }
+          }
+        }
+        visits += trees[0].visits + trees[1].visits;
+        if (sure) found++; else if (through) this.maybeOverlap++;
+        if (this.cutPairs) break;
+      }
+      this.effort -= visits * VISIT;
+      this.crossing = Math.max(this.crossing, found);
+      this.maybeOverlap = Math.max(0, Math.min(this.maybeOverlap, pairs.length - this.crossing));
+    }
+
+    // 答えは元の道具と同じで、たどり方だけが違う: 点の数字を升の順に並べ直し、続いた場所を読んで比べる
+    nearVertices(tol) {                                             // [組の数, 開いた辺の上の組, 途中でやめたか]
+      const V = new Int32Array(this.nv); let n = 0; for (let i = 0; i < this.nv; i++) if (this.used[i]) V[n++] = i;
+      if (n < 2 || tol <= 0) return [0, 0, false];
+      let C = new Float64Array(3 * n); for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) C[3 * i + a] = this.C[3 * V[i] + a];
+      const G = new Grid(C, n, Math.max(tol, this.diag / (1 << 20))), { g, st, at, o, nc, cid } = G;
+      // 1つの升に65個以上有ると、元の道具は番号の順に64個までしか見ない。その升の中だけ、元と同じ順に並べ直す
+      const many = i => st[cid[i] + 1] - st[cid[i]] > 64;
+      let big = 0; for (let c = 0; c < nc; c++) if (st[c + 1] - st[c] > 64) big += st[c + 1] - st[c];
+      if (big) {
+        const inv = new Int32Array(this.nv).fill(-1), at2 = st.slice(); for (let i = 0; i < n; i++) if (many(i)) inv[V[i]] = i;
+        let list = this.hashed || [], have = 0; for (let k = 0; k < list.length; k++) if (inv[list[k]] >= 0) have++;
+        if (have !== big) list = hashOrder(this.V, V.subarray(0, n).filter((v, i) => many(i)), this.single);
+        for (let k = 0; k < list.length; k++) { const i = inv[list[k]]; if (i >= 0) o[at2[cid[i]]++] = i; }
+      }
+      const X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), open = new Uint8Array(n);
+      for (let k = 0; k < n; k++) { const i = o[k]; X[k] = C[3 * i]; Y[k] = C[3 * i + 1]; Z[k] = C[3 * i + 2]; open[k] = this.isOpen[V[i]]; }
+      C = null;
+      const most = MAX_NEAR * (0.4 + 0.6 * Math.max(0, this.effort) / MAX_WORK);         // 前の検査で手数を使った分だけ、こちらの上限を下げる
+      const N = nearCounter(X, Y, Z, open, squareLimit(tol)), out = cut => [N.sum[0], N.sum[1], cut];
+      for (let c = 0; c < nc; c++) {
+        const s = st[c], e = st[c + 1], r = 3 * at[c];
+        if (e - s > 1) N.inside(s, e);
+        for (let h = 0; h < 13; h++) {
+          const d = HALF[h], q = G.find(g[r] + d[0], g[r + 1] + d[1], g[r + 2] + d[2]);
+          if (q >= 0) N.between(s, e, st[q], Math.min(st[q + 1], st[q] + 64));
+        }
+        if (N.sum[2] > most) return out(true);
+      }
+      return out(false);
+    }
+  }
+
+  // Math.sqrt(d) <= tol となる一番大きい d。毎回の平方根を省いても、答えが1組も変わらないようにする
+  function squareLimit(tol) {
+    const next = (x, s) => { const f = new Float64Array([x]), u = new BigInt64Array(f.buffer); u[0] += s; return f[0]; };
+    let d = tol * tol;
+    while (Math.sqrt(d) > tol) d = next(d, -1n);
+    for (let e = next(d, 1n); Math.sqrt(e) <= tol; e = next(d, 1n)) d = e;
+    return d;
+  }
+  // 近い組を数える。sum は [組の数, 両方が開いた辺の上に有る組, 手数]
+  function nearCounter(X, Y, Z, open, lim) {
+    const sum = [0, 0, 0], far = lim * (1 + 1e-9), sure = lim * (1 - 1e-9);
+    function inside(s, e) {                                         // 同じ升の中。自分の後ろの64個まで
+      let total = 0, opened = 0, work = 0;
+      for (let i = s; i < e; i++) {
+        const x = X[i], y = Y[i], z = Z[i], w = open[i], b = Math.min(e, i + 65); work += b - i;
+        for (let j = i + 1; j < b; j++) { const p = x - X[j], q = y - Y[j], r = z - Z[j], hit = (p * p + q * q + r * r <= lim) | 0; total = total + hit | 0; opened = opened + (hit & w & open[j]) | 0; }
+      }
+      sum[0] += total; sum[1] += opened; sum[2] += work;
+    }
+    function between(s, e, j0, j1) {                                // 点 s..e-1 と、隣の升の点 j0..j1-1（64個まで）
+      let total = 0, opened = 0, work = 0, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity, on = 0;
+      const m = j1 - j0, boxed = e - s > 8 && m > 8;                // 点が多い時は、相手を囲む箱で先に見る。箱ごと遠ければ飛ばし、箱ごと近ければまとめて数える
+      if (boxed) for (let j = j0; j < j1; j++) { const x = X[j], y = Y[j], z = Z[j]; on += open[j]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      for (let i = s; i < e; i++) {
+        const x = X[i], y = Y[i], z = Z[i], w = open[i]; work += 2;
+        if (boxed) {
+          const p = Math.max(x0 - x, x - x1, 0), q = Math.max(y0 - y, y - y1, 0), r = Math.max(z0 - z, z - z1, 0);
+          if (p * p + q * q + r * r > far) continue;
+          const P = Math.min(x0 - x, x - x1), Q = Math.min(y0 - y, y - y1), R = Math.min(z0 - z, z - z1);      // 符号を変えると、箱の一番遠い角までの差
+          if (P * P + Q * Q + R * R < sure) { total += m; if (w) opened += on; continue; }
+        }
+        work += m;
+        for (let j = j0; j < j1; j++) { const p = x - X[j], q = y - Y[j], r = z - Z[j], hit = (p * p + q * q + r * r <= lim) | 0; total = total + hit | 0; opened = opened + (hit & w & open[j]) | 0; }
+      }
+      sum[0] += total; sum[1] += opened; sum[2] += work;
+    }
+    return { sum, inside, between };
+  }
+
+  // ---------- 判定 ----------
+  const MADE = ["readable", "closed", "orientation", "duplicate_faces", "degenerate_faces", "near_vertices", "branch_edges", "parts", "shell_overlap", "size", "volume", "unit"];
+  const NOT_MADE = ["self_overlap", "thin_wall", "dimensions"];
+  const guess = l => l < 0.1 ? "m" : l < 3 ? "inch_or_m" : l <= 1000 ? "mm" : "too_big";
+
+  function inspect(bytes, partsWanted) {                            // partsWanted: 数、または null（問わない）
+    const ck = {}, res = { verdict: null, error: null, format: null, checks: ck, notMade: NOT_MADE };
+    for (const c of MADE) ck[c] = { status: "skipped" };
+    let raw;
+    try { raw = readStl(bytes); } catch (e) {
+      if (!(e instanceof Bad)) throw e;
+      res.verdict = "unreadable"; res.error = { code: e.code, detail: e.detail }; res.format = e.detail.format || null; ck.readable.status = "ng"; return res;
+    }
+    res.format = raw.format;
+    const put = (c, status, num) => { ck[c] = { status, ...num }; };
+    put("readable", raw.notes.length ? "warn" : "ok", { faces: raw.tri.length / 9, notes: raw.notes, trailing_bytes: raw.trailing });
+    const m = new Mesh(raw.tri, raw.nor, raw.format === "binary"); raw = null;
+    put("closed", m.closed ? "ok" : "ng", { open_edges: m.openEdges, open_loops: m.openLoops, loops: m.loops });
+    put("orientation", m.flipped || m.mobius ? "ng" : m.normalMismatch || m.cut ? "warn" : "ok", { flipped_faces: m.flipped, one_sided: m.mobius, normal_mismatch: m.normalMismatch, cut: m.cut });
+    put("duplicate_faces", m.duplicates ? "ng" : "ok", { count: m.duplicates });
+    put("degenerate_faces", !m.degenerate ? "ok" : m.closed ? "warn" : "ng", { count: m.degenerate, dropped: m.dropped });
+    const tol = Math.max(Math.min(0.001, 1e-5 * m.diag), 2 * m.noise), [pairs, onopen, nearCut] = m.nearVertices(tol);
+    put("near_vertices", onopen ? "ng" : pairs || m.merged || nearCut ? "warn" : "ok", { pairs, pairs_on_open_edges: onopen, merged: m.merged, cut: nearCut });
+    put("branch_edges", m.branchEdges ? "ng" : m.touchEdges ? "warn" : "ok", { bad: m.branchEdges, touching: m.touchEdges });
+    put("parts", m.cut ? "warn" : partsWanted === null || m.parts === partsWanted ? "ok" : "ng", { count: m.parts, expected: partsWanted, cavities: m.cavities, cut: m.cut });
+    put("shell_overlap", m.crossing ? "ng" : m.maybeOverlap || !m.nestedChecked || m.cut || m.cutPairs ? "warn" : "ok", { crossing_pairs: m.crossing, possible_pairs: m.maybeOverlap, examined: m.nestedChecked && !m.cut && !m.cutPairs });
+    const [x, y, z] = m.extent, longest = Math.max(x, y, z);
+    put("size", "ok", { x_mm: x, y_mm: y, z_mm: z });
+    const flat = Math.abs(m.volume) <= longest ** 2 * 4 * m.noise;
+    const solid = m.closed && !m.flipped && !m.mobius && !m.branchEdges && !m.duplicates && !m.crossing;
+    put("volume", flat && (m.closed || !m.nf) ? "ng" : "ok", { volume_mm3: m.volume, area_mm2: m.area, usable: solid && !flat && !m.cut && !m.cutPairs, cut: m.cut || m.cutPairs });
+    const u = guess(longest);
+    put("unit", { m: "ng", too_big: "ng", inch_or_m: "warn", mm: "ok" }[u], { longest_mm: longest, guess: u });
+    res.verdict = MADE.some(c => ck[c].status === "ng") ? "fail" : m.cut || m.cutPairs ? "undecided" : "pass";      // 調べ切れなかった物は「合」にしない
+    return res;
+  }
+  return { inspect };
+}
+</script>
+<script>
+"use strict";
+const T = {
+  title: ["STLチェック（穴・裏返りを調べる）", "STL checker (holes, flipped faces)"], other: ["English", "日本語"],
+  lead: ["3Dプリント用の STL を、刷る前に調べます。ファイルはこの画面の中だけで読み、どこにも送りません。", "Checks an STL before you print it. The file is read inside this page and is not sent anywhere."],
+  drop: ["ここに STL を落とす", "Drop STL files here"], dropSub: ["または、押して選ぶ", "or click to choose"],
+  parts: ["部品の数", "Expected parts"], partsSub: ["違う数なら「否」。空欄なら問わない", "FAIL if different; leave empty to accept any"],
+  partsBad: ["1以上の整数を入れるか、空欄にしてください", "Enter a whole number of 1 or more, or leave empty"],
+  badParts: ["「部品の数」の欄が1以上の整数になっていないので、この STL は調べていません。欄を直して、もう一度落としてください。", "This STL was not checked, because “Expected parts” is not a whole number of 1 or more. Correct it and drop the file again."],
+  limits: ["この道具で確かめない事: 刷った後の寸法、強さ、支えが要るか。cm やインチで書いた物は見つけられない事があるので、外寸の数字を見てください。", "Never checked: size after printing, strength, need for supports. Files written in cm or inches may go unnoticed, so look at the size."],
+  busy: ["調べています…", "Checking…"], unread: ["ファイルを開けませんでした", "The file could not be opened"], crash: ["道具の中の誤りで、調べ切れませんでした", "Stopped by an error inside this tool"],
+  pass: ["合", "PASS"], fail: ["否", "FAIL"], unreadable: ["読めない", "UNREADABLE"], undecided: ["決められない", "UNDECIDED"],
+  passNote: ["調べた項目の中では、問題は見つかりませんでした。下の「調べていません」の項目は含みません。", "No problem in the items checked. Items marked “Not checked” are not covered."],
+  passWarn: ["「否」の項目は有りませんが、「注意」の項目が有ります: ", "Nothing failed, but there are warnings: "], passWarnEnd: ["。刷る前に、その行を見てください。「調べていません」の項目は含みません。", ". Read those rows before printing. Items marked “Not checked” are not covered."],
+  partly: ["全部は調べ切れていません。", "Not everything was checked. "],
+  undecidedNote: ["形が込み入っていて、途中でやめました。問題が無いとは言えません。「注意」の行を見てください。", "The shape is too complex, so the check stopped partway. This does not mean the file is fine. See the rows marked Warning."],
+  failNote: ["「否」の項目: ", "Failed: "], failWarn: ["。「注意」の項目: ", ". Warnings: "],
+  ok: ["合", "OK"], ng: ["否", "NG"], warn: ["注意", "Warning"], skipped: ["調べていません", "Not checked"], none: ["調べていません", "Not checked"],
+  readable: ["読めるか", "Readable"], closed: ["閉じているか", "Watertight"], orientation: ["面の向き", "Face orientation"], duplicate_faces: ["重なった面", "Duplicate faces"],
+  degenerate_faces: ["つぶれた面", "Zero-area faces"], near_vertices: ["ほぼ重なった頂点", "Nearly equal vertices"], branch_edges: ["枝分かれした辺", "Branching edges"], partsRow: ["部品の数", "Parts"],
+  shell_overlap: ["部品どうしの重なり", "Overlapping parts"], size: ["外寸", "Outer size"], volume: ["体積", "Volume"], unit: ["単位の見立て", "Unit guess"],
+  self_overlap: ["自分への食い込み", "Part cutting into itself"], thin_wall: ["薄い壁", "Thin walls"], dimensions: ["寸法の表・穴の直径", "Dimension table, hole diameters"],
+  notMadeNote: ["この頁の版では調べません", "Not covered by this browser version"], notRun: ["ファイルが読めないので", "because the file cannot be read"],
+};
+const NOTE = {
+  trailing_bytes: ["最後の面の後ろの余りを捨てた", "extra bytes after the last face ignored"], count_ignored: ["面の数が書かれていないので、大きさから数えた", "face count missing; counted from the file size"],
+  no_solid_line: ["初めの solid の行が無い", "no solid line at the start"], text_before: ["solid の前の文字を飛ばした", "text before the solid line skipped"],
+  no_endsolid: ["終わりの endsolid の行が無い（途中で切れた物かもしれない）", "no endsolid line at the end (the file may be cut short)"], end_comments: ["endloop・endfacet の後の文字を飛ばした", "words after endloop or endfacet skipped"],
+};
+const ERR = {
+  empty: ["中身が空です", "The file is empty"], too_short: ["短すぎます（84バイト未満）", "Too short (under 84 bytes)"],
+  count_mismatch: ["ヘッダの面の数 {declared} と、大きさから数えた面の数 {by_size}（余り {extra_bytes} バイト）が合いません", "The header says {declared} faces, but the file holds {by_size} (plus {extra_bytes} bytes)"],
+  ascii_syntax: ["文字形式が崩れています（{face} 番目の面・{line} 行目あたり）", "Broken ASCII near face {face}, line {line}"],
+  ascii_comma: ["数の中にカンマ（,）が有ります（{face} 番目の面・{line} 行目あたり）。小数点をピリオドにして書き出し直してください", "Comma inside a number near face {face}, line {line}; export again with a period as the decimal point"],
+  utf16: ["文字コードが UTF-16 です。UTF-8 か ASCII で保存し直してください", "Saved as UTF-16; save it again as UTF-8 or plain ASCII"],
+  ascii_truncated: ["文字形式が途中で切れています（読めた面 {faces}）", "The ASCII file ends early ({faces} faces read)"],
+  non_finite: ["数でない座標の面が {bad_faces} 個有ります（最初は {first_face} 番目）", "{bad_faces} faces have NaN or infinite coordinates (first: {first_face})"],
+  no_faces: ["面が0枚です", "No faces"], too_few_faces: ["面が {faces} 枚です。立体には4枚以上要ります", "{faces} faces; a solid needs at least 4"],
+};
+const UNIT = { mm: ["mm とみなした", "taken as mm"], m: ["0.1mm 未満。m で書いた物かもしれません", "under 0.1 mm; maybe written in metres"], inch_or_m: ["3mm 未満。インチか cm か m かもしれません", "under 3 mm; maybe inches, cm or metres"], too_big: ["1m を超えます。単位か倍率の誤りかもしれません", "over 1 m; unit or scale may be wrong"] };
+
+let L = document.documentElement.lang === "en" ? 1 : 0;
+const $ = id => document.getElementById(id), t = k => T[k][L], num = v => String(Number(v.toPrecision(9)));
+const cards = [];                                      // { name, state, res, key }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function words(c, d) {                                 // 項目ごとの数字の文
+  const j = L === 0, n = num;
+  switch (c) {
+    case "readable": return [(j ? `面 ${d.faces} 枚` : `${d.faces} faces`), ...d.notes.map(x => NOTE[x][L])].join(j ? "。" : "; ");
+    case "closed": {
+      if (d.status === "ok") return j ? "穴は有りません" : "no holes";
+      const p = d.loops[0], q = p ? "(" + p.center.map(v => String(Number(v.toPrecision(6)))).join(", ") + ")" : "";
+      return j ? `開いた辺 ${d.open_edges}、穴の輪 ${d.open_loops}` + (p ? `。一番大きい穴の中心 ${q}` : "") : `${d.open_edges} open edges, ${d.open_loops} hole outlines` + (p ? `; centre of the largest ${q}` : "");
+    }
+    case "orientation": return [j ? `裏返りの面 ${d.flipped_faces}` : `${d.flipped_faces} flipped faces`, ...(d.one_sided ? [j ? "表裏の決まらない面が有ります" : "one-sided surface"] : []), ...(d.normal_mismatch ? [j ? `書かれた法線の食い違い ${d.normal_mismatch}` : `${d.normal_mismatch} written normals disagree`] : []), ...(d.cut ? [j ? "まとまりごとの内と外は、調べ切れていません" : "inside and outside of each shell not fully checked"] : [])].join(j ? "。" : "; ");
+    case "duplicate_faces": return j ? `${d.count} 枚` : `${d.count}`;
+    case "degenerate_faces": return j ? `${d.count} 枚` + (d.dropped ? `（うち除いた面 ${d.dropped}）` : "") : `${d.count}` + (d.dropped ? ` (${d.dropped} left out)` : "");
+    case "near_vertices": return j ? `${d.pairs} 組（うち開いた辺の上 ${d.pairs_on_open_edges}）` + (d.merged ? `。まとめた頂点 ${d.merged}` : "") + (d.cut ? "。数が多すぎて途中でやめました。全部は数えていません" : "") : `${d.pairs} pairs (${d.pairs_on_open_edges} on open edges)` + (d.merged ? `; ${d.merged} merged` : "") + (d.cut ? "; too many, stopped partway, not all counted" : "");
+    case "branch_edges": return j ? `${d.bad} か所` + (d.touching ? `。辺だけで接する所 ${d.touching}` : "") : `${d.bad}` + (d.touching ? `; ${d.touching} edges where solids only touch` : "");
+    case "parts": return j ? `${d.count} 個（求めの数 ${d.expected === null ? "問わない" : d.expected}）` + (d.cavities ? `。中の空洞 ${d.cavities}` : "") + (d.cut ? "。空洞も数に入っているかもしれません（調べ切れていません）" : "") : `${d.count} (expected: ${d.expected === null ? "any" : d.expected})` + (d.cavities ? `; ${d.cavities} cavities` : "") + (d.cut ? "; may include cavities, not fully checked" : "");
+    case "shell_overlap": return j ? `食い込む組 ${d.crossing_pairs}` + (d.possible_pairs ? `。食い込みか接しているだけか決められない組 ${d.possible_pairs}` : "") + (d.examined ? "" : "。数が多すぎて、全部は調べていません") : `${d.crossing_pairs} crossing pairs` + (d.possible_pairs ? `; ${d.possible_pairs} too close to tell` : "") + (d.examined ? "" : "; too many, not all checked");
+    case "size": return `X ${n(d.x_mm)} × Y ${n(d.y_mm)} × Z ${n(d.z_mm)} mm`;
+    case "volume": return `${n(d.volume_mm3)} mm³` + (j ? (d.usable ? "（自分への食い込みが無ければ。これは調べていません）" : d.cut ? "（調べ切れていないので、この数は当てになりません）" : "（形に問題が有るので、この数は当てになりません）") : (d.usable ? " (if no part cuts into itself, which is not checked)" : d.cut ? " (not to be trusted: not everything was checked)" : " (not to be trusted: the shape has defects)"));
+    case "unit": return UNIT[d.guess][L];
+  }
+}
+
+function note(r) {                                     // 総合の下の文。「注意」が有る時は、問題なしと書かない
+  const has = s => Object.keys(r.checks).filter(c => r.checks[c].status === s).map(c => t(c === "parts" ? "partsRow" : c)).join(L ? ", " : "、"), w = has("warn");
+  const part = r.checks.shell_overlap.examined === false || r.checks.near_vertices.cut ? t("partly") : "";
+  if (r.verdict === "fail") return t("failNote") + has("ng") + (w ? t("failWarn") + w : "") + (L ? ". " : "。") + part;
+  if (r.verdict === "undecided") return t("undecidedNote");
+  return w ? t("passWarn") + w + t("passWarnEnd") + (part ? (L ? " " : "") + part : "") : t("passNote");
+}
+function draw(card) {
+  const a = card.el, r = card.res; a.replaceChildren(el("h2", "", card.name)); a.dataset.state = card.state;
+  if (card.state === "busy") { a.append(el("p", "sub", t("busy"))); return; }
+  if (card.state === "badParts") { a.append(el("div", "verdict none", t("none")), el("p", "", t("badParts"))); return; }
+  if (card.state !== "done") { a.append(el("div", "verdict unreadable", t("unreadable")), el("p", "", t(card.state) + (card.why ? " (" + card.why + ")" : ""))); return; }
+  const v = el("div", "verdict " + r.verdict, t(r.verdict)); v.dataset.verdict = r.verdict; a.append(v);
+  a.append(el("p", r.error || r.verdict !== "pass" ? "" : Object.values(r.checks).some(d => d.status === "warn") ? "warn" : "sub", r.error ? ERR[r.error.code][L].replace(/\{(\w+)\}/g, (_, k) => r.error.detail[k]) : note(r)));
+  const tb = el("table"), body = el("tbody"); tb.append(body); a.append(tb);
+  const row = (c, status, text) => { const tr = el("tr"); tr.dataset.check = c; tr.dataset.status = status; tr.append(el("th", "", t(c === "parts" ? "partsRow" : c)), el("td", status, t(status)), el("td", "", text)); tr.firstChild.scope = "row"; body.append(tr); };
+  for (const [c, d] of Object.entries(r.checks)) row(c, d.status, d.status === "skipped" ? t("notRun") : c === "readable" && r.error ? "" : words(c, d));
+  for (const c of r.notMade) row(c, "none", t("notMadeNote"));
+}
+function paint() {
+  document.documentElement.lang = L ? "en" : "ja";
+  for (const [id, k] of [["title", "title"], ["lang", "other"], ["lead", "lead"], ["dropText", "drop"], ["dropSub", "dropSub"], ["partsLabel", "parts"], ["limits", "limits"]]) $(id).textContent = t(k);
+  partsState(); cards.forEach(draw);
+}
+
+// 計算は別の筋（Worker）でする。作れないブラウザでは、この画面の中でそのまま計算する
+let worker = null, local = null, current = null; const queue = [];
+function startWorker() {
+  try {
+    const src = stlCore.toString() + "\nconst C=stlCore();onmessage=e=>{try{postMessage({res:C.inspect(new Uint8Array(e.data.buf),e.data.parts)})}catch(x){postMessage({crash:String(x&&x.name||x)})}}";
+    const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" })); worker = new Worker(url);
+    worker.onmessage = e => finish(e.data); worker.onerror = e => { e.preventDefault(); worker.terminate(); worker = null; finish({ crash: "worker" }); };
+  } catch (e) { worker = null; local = local || stlCore(); }
+}
+function finish(m) {
+  const c = current; current = null;
+  if (m.res) { c.state = "done"; c.res = m.res; } else { c.state = "crash"; c.why = m.crash; }
+  c.ms = performance.now() - c.t0; c.el.dataset.ms = Math.round(c.ms); draw(c); next();
+}
+async function next() {
+  if (current || !queue.length) return;
+  const c = current = queue.shift(); let buf; c.t0 = performance.now();
+  try { buf = await c.file.arrayBuffer(); } catch (e) { current = null; c.state = "unread"; c.why = e.name; draw(c); return next(); }
+  c.file = null;
+  if (!worker && !local) startWorker();
+  if (worker) worker.postMessage({ buf, parts: c.parts }, [buf]);
+  else setTimeout(() => { let m; try { m = { res: local.inspect(new Uint8Array(buf), c.parts) }; } catch (x) { m = { crash: x.name }; } finish(m); }, 30);
+}
+function partsWanted() {                                // 数、null（空欄＝問わない）、undefined（読めない）。全角の数字も読む
+  const p = $("parts").value.normalize("NFKC").trim();
+  return p === "" ? null : /^\d{1,9}$/.test(p) && Number(p) >= 1 ? Number(p) : undefined;
+}
+function partsState() {
+  const bad = partsWanted() === undefined, s = $("partsSub"); s.textContent = t(bad ? "partsBad" : "partsSub"); s.className = bad ? "ng" : "sub"; $("parts").setAttribute("aria-invalid", bad);
+}
+function add(files) {
+  const parts = partsWanted();
+  for (const file of files) { const c = { name: file.name, file, state: "busy", res: null, parts, el: el("article") }; cards.unshift(c); $("out").prepend(c.el); if (parts === undefined) { c.state = "badParts"; c.file = null; } else queue.push(c); draw(c); }
+  next();
+}
+$("file").addEventListener("change", e => { add([...e.target.files]); e.target.value = ""; });
+$("parts").addEventListener("input", partsState);
+$("lang").addEventListener("click", () => { L = 1 - L; paint(); });
+addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); add([...e.dataTransfer.files]); });
+paint();
+</script>
+</body>
+</html>
