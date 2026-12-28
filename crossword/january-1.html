@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<title>1月のクロスワード その1（無料・7×7マス・答えつき）｜ブラウザで解く</title>
+<meta name="description" content="お正月など1月の言葉を使った7×7マスのクロスワード（カギ26個）。無料・登録なしで、スマホでもパソコンでもそのまま解けます。答え合わせと答えつき。">
+<link rel="canonical" href="https://otokoubouworks.github.io/crossword/january-1.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="1月のクロスワード その1（無料・7×7マス・答えつき）｜ブラウザで解く">
+<meta property="og:description" content="お正月など1月の言葉を使った7×7マスのクロスワード（カギ26個）。無料・登録なしで、スマホでもパソコンでもそのまま解けます。答え合わせと答えつき。">
+<meta property="og:url" content="https://otokoubouworks.github.io/crossword/january-1.html">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:#1a1a1a;font:17px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:10px 8px 24px}
+h1{font-size:22px;line-height:1.4;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 4px;padding-bottom:4px;border-bottom:2px solid #1a1a1a}
+p{margin:0 0 8px}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #767676;border-radius:6px;min-height:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+#bansec{max-width:424px;margin:0 auto}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:stretch;background:#fff;padding:6px 0}
+#bar button{flex:0 0 44px;padding:0;font-size:22px}
+#ima{flex:1;min-width:0;min-height:88px;line-height:1.4;padding:4px 8px;background:#fff3c4;border-radius:6px}
+#ima b{display:block;font-size:15px}
+#ban{position:relative;display:grid;grid-template-columns:repeat(7,1fr);border:2px solid #1a1a1a;background:#1a1a1a;gap:1px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.m{position:relative;aspect-ratio:1;background:#fff;cursor:pointer;overflow:hidden}
+.k{aspect-ratio:1;background:#1a1a1a}
+.m i{position:absolute;font-style:normal;font-size:12px;line-height:1;pointer-events:none}
+.m .no{left:3px;top:3px}
+.m .ab{right:5px;bottom:4px;font-weight:700}
+.m .ji{position:absolute;left:0;right:0;top:12%;bottom:0;display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;font-weight:700;pointer-events:none}
+.nj::after{content:"";position:absolute;inset:2px;border:1.5px solid #1a1a1a;pointer-events:none}
+.go{background:#fff3c4}
+.now{background:#ffcf33}
+.henkan .ji{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.kari .ji{color:#6b6b6b;font-weight:400;font-size:20px}
+.ng{background:#ffd9d4}
+.ng .ji{color:#a40000}
+.ng::before{content:"×";position:absolute;right:4px;top:1px;font-size:15px;line-height:1;color:#a40000;font-weight:700}
+#ban input{position:absolute;width:44px;height:44px;margin:0;padding:0;border:0;font-size:18px;opacity:0;pointer-events:none;left:0;top:0;z-index:-1}
+#nijuu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#nijuu>span{flex:1 1 150px;font-size:15px;line-height:1.4}
+#nijuu div{display:flex}
+#nijuu div div{position:relative;width:40px;height:40px;border:1.5px solid #1a1a1a;margin-left:-1.5px;justify-content:center;align-items:flex-end;font-weight:700;font-size:22px;line-height:28px}
+#nijuu div i{position:absolute;left:3px;top:2px;font:700 11px/1 sans-serif}
+#botan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#awase{background:#1a1a1a;color:#fff;border-color:#1a1a1a;font-weight:700}
+#shirase{min-height:54px;margin:8px 0}
+#shirase button{margin-left:8px}
+#hozon{font-size:15px;color:#555}
+.kagi{list-style:none;margin:0 0 18px;padding:0}
+.kagi button{display:flex;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:8px 4px;line-height:1.5}
+.kagi b{flex:0 0 1.6em;text-align:right}
+.kagi .ima button{background:#fff3c4}
+details{border-top:1px solid #999;margin-top:4px}
+summary{min-height:44px;padding:9px 4px;cursor:pointer}
+#kotaeban{border-collapse:collapse;margin:0 0 12px}
+#kotaeban td{width:36px;height:36px;border:1px solid #1a1a1a;text-align:center;font-weight:700;padding:0}
+#kotaeban .k2{background:#1a1a1a}
+.kotae{list-style:none;padding:0;margin:0 0 12px}
+#kami{margin:20px 0 0}
+@media(min-width:600px){.futatsu{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#kagisec{margin-top:12px}}
+@media(min-width:1000px){#awaseru{display:grid;grid-template-columns:424px 1fr;gap:0 32px;align-items:start}#kagisec{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>1月のクロスワード　その1</h1>
+<p>マスを押して、かなで入れます。もう一度押すとタテとヨコが替わります。小さい「ョ」は大きい字になります。</p>
+<noscript><p>このページは JavaScript を使います。今は切れているので、盤とカギを見る事だけできます。</p></noscript>
+<div id="awaseru">
+<section id="bansec" aria-label="盤">
+<div id="bar"><button type="button" id="mae" aria-label="前のカギ">‹</button><div id="ima"></div><button type="button" id="tsugi" aria-label="次のカギ">›</button></div>
+<div id="ban"><div class="k"></div><div class="m" data-i="1"><i class="no">1</i><span class="ji"></span></div><div class="m" data-i="2"><span class="ji"></span></div><div class="m" data-i="3"><i class="no">2</i><span class="ji"></span></div><div class="m" data-i="4"><i class="no">3</i><span class="ji"></span></div><div class="m" data-i="5"><i class="no">4</i><span class="ji"></span></div><div class="k"></div><div class="m" data-i="7"><i class="no">5</i><span class="ji"></span></div><div class="m" data-i="8"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="10"><i class="no">6</i><span class="ji"></span></div><div class="m" data-i="11"><span class="ji"></span></div><div class="m" data-i="12"><span class="ji"></span></div><div class="m" data-i="13"><i class="no">7</i><span class="ji"></span></div><div class="m" data-i="14"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="16"><i class="no">8</i><span class="ji"></span></div><div class="m nj" data-i="17" data-ab="D"><span class="ji"></span><i class="ab">D</i></div><div class="k"></div><div class="m" data-i="19"><i class="no">9</i><span class="ji"></span></div><div class="m nj" data-i="20" data-ab="B"><span class="ji"></span><i class="ab">B</i></div><div class="k"></div><div class="m" data-i="22"><i class="no">10</i><span class="ji"></span></div><div class="m nj" data-i="23" data-ab="C"><span class="ji"></span><i class="ab">C</i></div><div class="k"></div><div class="m" data-i="25"><i class="no">11</i><span class="ji"></span></div><div class="m" data-i="26"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="28"><i class="no">12</i><span class="ji"></span></div><div class="m" data-i="29"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="31"><i class="no">13</i><span class="ji"></span></div><div class="m" data-i="32"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="34"><i class="no">14</i><span class="ji"></span></div><div class="m" data-i="35"><i class="no">15</i><span class="ji"></span></div><div class="m" data-i="36"><span class="ji"></span></div><div class="m" data-i="37"><i class="no">16</i><span class="ji"></span></div><div class="m" data-i="38"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="40"><i class="no">17</i><span class="ji"></span></div><div class="m" data-i="41"><span class="ji"></span></div><div class="k"></div><div class="m nj" data-i="43" data-ab="A"><i class="no">18</i><span class="ji"></span><i class="ab">A</i></div><div class="m" data-i="44"><span class="ji"></span></div><div class="m" data-i="45"><span class="ji"></span></div><div class="m" data-i="46"><span class="ji"></span></div><div class="m" data-i="47"><span class="ji"></span></div><div class="k"></div></div>
+<div id="nijuu"><span>二重マスの文字をAから順に並べてできる言葉は？</span><div><div data-c="43"><i>A</i><span class="nji"></span></div><div data-c="20"><i>B</i><span class="nji"></span></div><div data-c="23"><i>C</i><span class="nji"></span></div><div data-c="17"><i>D</i><span class="nji"></span></div></div></div>
+<div id="botan"><button type="button" id="kesu">1字消す</button><button type="button" id="muki">タテ⇄ヨコ</button><button type="button" id="awase">答え合わせ</button><button type="button" id="zenbu">全部消す</button></div>
+<div id="shirase" role="status"></div>
+<p id="hozon"></p>
+</section>
+<section id="kagisec" class="futatsu" aria-label="カギ">
+<div><h2>タテのカギ</h2><ul class="kagi" id="tate"><li data-w="t1"><button type="button"><b>1</b><span>もちつきで、うすの上から振り下ろす道具</span></button></li><li data-w="t2"><button type="button"><b>2</b><span>病院などで受け取り、食後などに水で飲むもの</span></button></li><li data-w="t3"><button type="button"><b>3</b><span>授業中にするとしかられるひそひそ話</span></button></li><li data-w="t4"><button type="button"><b>4</b><span>「〇〇〇〇の声」と伝えられる、合格や優勝の時の気持ち</span></button></li><li data-w="t5"><button type="button"><b>5</b><span>冬のてっちりになる丸くふくらむ魚</span></button></li><li data-w="t7"><button type="button"><b>7</b><span>はちみつやさけが好きな体の大きな森の動物</span></button></li><li data-w="t8"><button type="button"><b>8</b><span>「〇〇試し」や「〇〇に銘じる」と使う体の部分</span></button></li><li data-w="t10"><button type="button"><b>10</b><span>映画やドラマのせりふと動きを書いた台本</span></button></li><li data-w="t11"><button type="button"><b>11</b><span>冬の空から白く舞い降りて積もるもの</span></button></li><li data-w="t12"><button type="button"><b>12</b><span>そこを通った印として地面などに残るもの</span></button></li><li data-w="t13"><button type="button"><b>13</b><span>寄せ書きやサインに使う、ふちに金色の付いた四角い厚紙</span></button></li><li data-w="t14"><button type="button"><b>14</b><span>弓矢やダーツでねらって当てる所</span></button></li><li data-w="t16"><button type="button"><b>16</b><span>二本の足で歩き、言葉や道具を使う生き物</span></button></li><li data-w="t17"><button type="button"><b>17</b><span>受験や新年の願いを書いて神社に掛ける板</span></button></li></ul></div>
+<div><h2>ヨコのカギ</h2><ul class="kagi" id="yoko"><li data-w="y1"><button type="button"><b>1</b><span>新しい催しや商品の案をまとめて上司に出す紙</span></button></li><li data-w="y5"><button type="button"><b>5</b><span>港から海へ出て荷や客を運ぶ乗り物</span></button></li><li data-w="y6"><button type="button"><b>6</b><span>さいころを振って上がりまで進む新年の遊び</span></button></li><li data-w="y8"><button type="button"><b>8</b><span>車がライトをつけるほど前が白く見えなくなるもの</span></button></li><li data-w="y9"><button type="button"><b>9</b><span>ひもを巻いて投げ回して遊ぶ新年のおもちゃ</span></button></li><li data-w="y10"><button type="button"><b>10</b><span>寒い朝に地面や草を白くおおう氷の粒</span></button></li><li data-w="y11"><button type="button"><b>11</b><span>手に五本ずつあって物をつまむもの</span></button></li><li data-w="y12"><button type="button"><b>12</b><span>ドーナツや五円玉の真ん中にあるもの</span></button></li><li data-w="y13"><button type="button"><b>13</b><span>棒を振って楽団の演奏をまとめること</span></button></li><li data-w="y15"><button type="button"><b>15</b><span>会社どうしが品物やお金をやり取りすること</span></button></li><li data-w="y17"><button type="button"><b>17</b><span>十二の動物で年を表し、新年のはがきに描かれるもの</span></button></li><li data-w="y18"><button type="button"><b>18</b><span>新年に子どもが楽しみに待つ小さな袋の中身</span></button></li></ul></div>
+</section>
+</div>
+<details id="kotae"><summary>答えを見る</summary>
+<table id="kotaeban"><tr><td class="k2"></td><td>キ</td><td>カ</td><td>ク</td><td>シ</td><td>ヨ</td><td class="k2"></td></tr><tr><td>フ</td><td>ネ</td><td class="k2"></td><td>ス</td><td>ゴ</td><td>ロ</td><td>ク</td></tr><tr><td>グ</td><td class="k2"></td><td>キ</td><td>リ</td><td class="k2"></td><td>コ</td><td>マ</td></tr><tr><td class="k2"></td><td>シ</td><td>モ</td><td class="k2"></td><td>ユ</td><td>ビ</td><td class="k2"></td></tr><tr><td>ア</td><td>ナ</td><td class="k2"></td><td>シ</td><td>キ</td><td class="k2"></td><td>マ</td></tr><tr><td>ト</td><td>リ</td><td>ヒ</td><td>キ</td><td class="k2"></td><td>エ</td><td>ト</td></tr><tr><td class="k2"></td><td>オ</td><td>ト</td><td>シ</td><td>ダ</td><td>マ</td><td class="k2"></td></tr></table>
+<div class="futatsu"><div><h2>タテの答え</h2><ul class="kotae" id="ktate"><li>1 キネ（杵）</li><li>2 クスリ（薬）</li><li>3 シゴ（私語）</li><li>4 ヨロコビ（喜び）</li><li>5 フグ（ふぐ）</li><li>7 クマ（熊）</li><li>8 キモ（肝）</li><li>10 シナリオ</li><li>11 ユキ（雪）</li><li>12 アト（跡）</li><li>13 シキシ（色紙）</li><li>14 マト（的）</li><li>16 ヒト（人）</li><li>17 エマ（絵馬）</li></ul></div><div><h2>ヨコの答え</h2><ul class="kotae" id="kyoko"><li>1 キカクショ（企画書）</li><li>5 フネ（船）</li><li>6 スゴロク（すごろく）</li><li>8 キリ（霧）</li><li>9 コマ（独楽）</li><li>10 シモ（霜）</li><li>11 ユビ（指）</li><li>12 アナ（穴）</li><li>13 シキ（指揮）</li><li>15 トリヒキ（取引）</li><li>17 エト（干支）</li><li>18 オトシダマ（お年玉）</li></ul></div></div>
+<p>二重マスの答え：<span id="knijuu">オマモリ（お守り）</span></p>
+</details>
+<div id="kami">
+<p>1月のほかの問題: <a href="january-2.html">その2</a>・<a href="january-3.html">その3</a> ／ <a href="./">クロスワードの一覧</a> ／ <a href="../">道具の一覧</a></p>
+<p>紙に印刷して配る版（PDF・12か月・全36枚。1月の3枚は無料見本）: <a href="https://otokoubouworks.booth.pm/items/9484351?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=crossword">BOOTH「季節のクロスワード」</a></p>
+<p>入れた字は、この端末のブラウザの中だけに残ります。外へは送りません。AIを使って作り、盤・番号・答えに食い違いが無い事を機械で確かめています。人が解いて確かめた物ではありません。</p>
+<p lang="en">A free Japanese crossword (7×7, 26 clues) for January. Clues and answers are in Japanese; type in kana. Nothing you type leaves your browser.</p>
+</div>
+</main>
+<script>
+"use strict";
+(function(){
+var D={"t":[[1,1,2],[2,3,3],[3,4,2],[4,5,4],[5,7,2],[7,13,2],[8,16,2],[10,22,4],[11,25,2],[12,28,2],[13,31,3],[14,34,2],[16,37,2],[17,40,2]],"y":[[1,1,5],[5,7,2],[6,10,4],[8,16,2],[9,19,2],[10,22,2],[11,25,2],[12,28,2],[13,31,2],[15,35,4],[17,40,2],[18,43,5]],"k":"#キカクシヨ#フネ#スゴロクグ#キリ#コマ#シモ#ユビ#アナ#シキ#マトリヒキ#エト#オトシダマ#","n":"オマモリ（お守り）"};
+var N=7,KEY="crossword-1gatsu-1",$=function(i){return document.getElementById(i)};
+var ban=$("ban"),el={},ji=[],i;
+ban.querySelectorAll(".m").forEach(function(e){el[+e.dataset.i]=e});
+for(i=0;i<N*N;i++)ji[i]="";
+// 言葉ごとのマスの並び
+var go=[];
+["t","y"].forEach(function(h){D[h].forEach(function(w){var a=[],s=w[1],k;for(k=0;k<w[2];k++)a.push(s+k*(h==="t"?N:1));go.push({h:h,no:w[0],a:a})})});
+function goOf(c,h){return go.find(function(w){return w.h===h&&w.a.indexOf(c)>=0})}
+
+// ---- かなに直す。小さい字は大きい字、ひらがなと半角はカタカナ、別に来た濁点は前の字に付ける
+var OOKII={"ァ":"ア","ィ":"イ","ゥ":"ウ","ェ":"エ","ォ":"オ","ッ":"ツ","ャ":"ヤ","ュ":"ユ","ョ":"ヨ","ヮ":"ワ","ヵ":"カ","ヶ":"ケ","ヰ":"イ","ヱ":"エ"};
+function naosu(s){
+  s=s.replace(/\u309b/g,"\u3099").replace(/\u309c/g,"\u309a").normalize("NFKC");
+  var kana="",kari="",hoka=false,saki="";
+  Array.from(s).forEach(function(ch){
+    var c=ch.charCodeAt(0);
+    if(c>=0x3041&&c<=0x3096){ch=String.fromCharCode(c+0x60)}
+    ch=OOKII[ch]||ch;
+    if(/^[ア-ヴー]$/.test(ch)){kana+=ch;kari=""}
+    else if(ch==="\u3099"||ch==="\u309a"){if(!kana)saki=ch}
+    else if(/^[a-z]$/i.test(ch))kari+=ch;
+    else if(!/^\s$/.test(ch)){hoka=true;kari=""}
+  });
+  return{kana:kana,kari:kari,hoka:hoka,saki:saki};
+}
+
+// ---- 変換の途中の読みを追う。打ちながら漢字に変わる変換でも、漢字の後に打った字を読みに足す
+// 読みの中の「？」は、打たれたが何の字か分からない所。盤には入れず、場所だけ空けて、知らせる。「…」は、何字かも分からない所。そこから後は入れない
+var DAN={"":"ア,イ,ウ,エ,オ",k:"カ,キ,ク,ケ,コ",s:"サ,シ,ス,セ,ソ",t:"タ,チ,ツ,テ,ト",n:"ナ,ニ,ヌ,ネ,ノ",h:"ハ,ヒ,フ,ヘ,ホ",m:"マ,ミ,ム,メ,モ",y:"ヤ,イ,ユ,イエ,ヨ",r:"ラ,リ,ル,レ,ロ",w:"ワ,ウイ,ウ,ウエ,ヲ",g:"ガ,ギ,グ,ゲ,ゴ",z:"ザ,ジ,ズ,ゼ,ゾ",d:"ダ,ヂ,ヅ,デ,ド",b:"バ,ビ,ブ,ベ,ボ",p:"パ,ピ,プ,ペ,ポ",
+  j:"ジヤ,ジ,ジユ,ジエ,ジヨ",f:"フア,フイ,フ,フエ,フオ",v:"ヴア,ヴイ,ヴ,ヴエ,ヴオ",c:"カ,シ,ク,セ,コ",sh:"シヤ,シ,シユ,シエ,シヨ",ch:"チヤ,チ,チユ,チエ,チヨ",ts:"ツア,ツイ,ツ,ツエ,ツオ",th:"テヤ,テイ,テユ,テエ,テヨ",dh:"デヤ,デイ,デユ,デエ,デヨ",x:"ア,イ,ウ,エ,オ",l:"ア,イ,ウ,エ,オ",xy:"ヤ,イ,ユ,エ,ヨ",ly:"ヤ,イ,ユ,エ,ヨ",xt:",,ツ,,",lt:",,ツ,,",xw:"ワ,,,,",lw:"ワ,,,,",xk:"カ,,,ケ,",lk:"カ,,,ケ,"};
+"k:キ,s:シ,t:チ,n:ニ,h:ヒ,m:ミ,r:リ,g:ギ,z:ジ,d:ヂ,b:ビ,p:ピ,j:ジ,f:フ,c:チ".split(",").forEach(function(a){DAN[a[0]+"y"]="ヤ,イ,ユ,エ,ヨ".split(",").map(function(b){return a[2]+b}).join(",")});
+function roma(b){ // ローマ字 → かなと、まだ字にならない残り
+  var o="",m,t;
+  while(b){
+    if(b[0]==="-"){o+="ー";b=b.slice(1);continue}
+    if(/^nn/.test(b)){o+="ン";b=b.slice(2);continue}
+    if(/^n[^aiueoy]/.test(b)){o+="ン";b=b.slice(1);continue}
+    if(/^([b-df-hj-np-tv-z])\1/.test(b)||/^tch/.test(b)){o+="ツ";b=b.slice(1);continue}
+    m=/^([^aiueo]*)([aiueo])/.exec(b);
+    if(!m)break;
+    t=DAN[m[1]]?DAN[m[1]].split(",")["aiueo".indexOf(m[2])]:"";
+    if(!t)return{kana:o,kari:b,dame:true};
+    o+=t;b=b.slice(m[0].length);
+  }
+  return{kana:o,kari:b};
+}
+// 「？」は、中では私用の字で持ち、入りうるかな（「m」ならマミムメモ）を覚えておく。null は何でも
+var NZ=[null];
+function nazo(o){if(o===null)return"\ue000";var k=NZ.indexOf(o);if(k<0)k=NZ.push(o)-1;return String.fromCharCode(0xe000+k)}
+function hatena(y){return y.replace(/[\ue000-\uf8ff]/g,"？")}
+function hako(c){return"["+c+NZ.map(function(o,k){return o===null||o.indexOf(c)>=0?String.fromCharCode(0xe000+k):""}).join("")+"]"} // かな c に合う字
+// 読みの状態。seg=表示の字と読みの組、kii=キーが届いたか、shin=押したキーをローマ字と見てよいか
+// yoso=読みより長い候補（予測）を選んだので「…」を付けた、sen=候補を選んでいる最中
+function kara(){return{seg:[],kari:"",saki:"",kanji:false,shin:true,kii:false,yoso:false,sen:false}}
+function kakera(s){return Array.from(s).map(function(c){return{t:c,y:naosu(c).kana}})}
+function yomiOf(g){return g.map(function(x){return x.y}).join("")}
+function katachi(s,ei){ // 表示の字の並びと、読みとして合う形。漢字など（ei の時は英字も）は1字以上の何か
+  var z=Array.from(s).map(function(c){var o=naosu(c);return o.hoka||(ei&&o.kari)?"K":o.kana}).join("").replace(/K+/g,"K");
+  return{re:new RegExp("^"+Array.from(z).map(function(c){return c==="K"?".+":hako(c)}).join("")+"$"),nagasa:z.length,oku:/[^K]*$/.exec(z)[0]};
+}
+function eiji(s){return/^[a-z]+$/i.test(s)||/[a-z][\u3041-\u30ff]/i.test(s)} // 「scenario」「Tシャツ」のような候補
+// 字を打たずに、候補だけが替わった。読みは替わらないので、それまでの読みをそのまま持つ
+// g=前の字と読み（打ちかけのローマ字は除く）、Y=その読み、hon=新しい表示、shiru=打っていないと分かっている（キーが届いた）
+function kouho(a,n,g,Y,hon,shiru,ei){
+  var mae=g.map(function(x){return x.t}).join("");
+  if(hon===mae&&Y===yomiOf(g)){n.yoso=a.yoso;return g}
+  var f=katachi(hon,ei),y=a.yoso?Y.replace(/…/g,""):Y,p=0,i=0,ato;
+  if(!shiru){ // キーが届かない時だけ: 漢字の後ろに、かなが見えて足された・替わった・減ったなら、打った物と見る
+    while(p<g.length&&hon.startsWith(g[p].t,i)){i+=g[p].t.length;p++}
+    ato=hon.slice(i);
+    if(p&&!naosu(ato).hoka&&g.slice(p).every(function(x){return x.t.length===1&&x.t!==""&&naosu(x.t).kana})&&(p<g.length||!f.re.test(y))){n.yoso=a.yoso;return g.slice(0,p).concat(kakera(ato))}
+    if(a.kanji&&!a.yoso&&y.indexOf("…")<0&&!f.re.test(y)){if(f.oku&&f.re.test(y+f.oku.slice(-1)))y+=f.oku.slice(-1);else if(f.re.test(y.slice(0,-1)))y=y.slice(0,-1)}
+  }
+  if(y.indexOf("…")<0&&y.length<f.nagasa){y+="…";n.yoso=true}
+  var o=y.slice(-f.oku.length);
+  if(f.oku&&y.length>f.oku.length&&o.indexOf("…")<0&&/[\ue000-\uf8ff]/.test(o)&&f.re.test(y))y=y.slice(0,-f.oku.length)+f.oku;
+  return[{t:hon,y:y}];
+}
+// 前の状態 a から、表示が s に変わった。x=その時に押したキー（分からない時は null、字でないキーは ""）
+function susumu(a,s,x,sen){
+  s=s.replace(/\u309b/g,"\u3099").replace(/\u309c/g,"\u309a").normalize("NFKC");
+  var r=naosu(s),n={seg:[],kari:r.kari,saki:r.saki,kanji:r.hoka,shin:a.shin,kii:a.kii,yoso:false,sen:sen},mae=a.seg.map(function(g){return g.t}).join("");
+  if(x===" ")x="";
+  if(x==="BS")n.sen=false;
+  // 候補を選んでいる最中の番号などのキーは、字ではない。字のキーは、表示の後ろに字が足された時だけ、打った物と見る
+  if(sen&&x){if(x==="#"||x==="BS"||s===mae||!s.startsWith(mae))x="";else n.sen=false}
+  n.kii=a.kii||!!x;
+  if(s===mae&&!x){n.seg=a.seg;n.kari=a.kari;n.kanji=a.kanji;n.yoso=a.yoso;return n}
+  var shiru=x===""||sen,ei=!x&&!r.hoka&&!a.kari&&!!yomiOf(a.seg)&&eiji(s);
+  var ji1=x&&/^[a-z-]$/.test(x),R=ji1?roma(a.kari+x):null;
+  function tashika(y){if(R&&s!==mae&&(R.kari!==n.kari||!y.endsWith(R.kana)))n.shin=false} // かな入力のキーボードなど、キーと字が合わない
+  if(!r.hoka&&!ei){n.seg=kakera(s);tashika(r.kana);return n}
+  if(!x){
+    var t0=a.kari,t1=ei||(shiru&&!t0)?"":r.kari,nn=t0==="n"&&!t1&&n.kii;
+    if(!t0||t1.indexOf(t0)===0||nn){
+      var gg=a.seg.slice(0,a.seg.length-t0.length);
+      n.kari=t1;n.kanji=true;
+      n.seg=kouho(a,n,gg,yomiOf(gg)+(nn?"ン":""),t1?s.slice(0,s.length-t1.length):s,shiru,ei||shiru).concat(kakera(t1));return n;
+    }
+  }
+  n.yoso=a.yoso;
+  // 前と後ろの変わっていない所を除き、変わった所だけを見る
+  var g=a.seg,p=0,q=0,i=0,j=s.length,rj=/^[a-z]$/i;
+  while(p<g.length&&!rj.test(g[p].t)&&s.startsWith(g[p].t,i)){i+=g[p].t.length;p++}
+  while(q<g.length-p&&!rj.test(g[g.length-1-q].t)&&j-g[g.length-1-q].t.length>=i&&s.slice(0,j).endsWith(g[g.length-1-q].t)){j-=g[g.length-1-q].t.length;q++}
+  var naka=s.slice(i,j),atarashii,k1=q?"":n.kari,k0=q?"":a.kari,hon=k1?naka.slice(0,naka.length-k1.length):naka,ym=yomiOf(g.slice(p,g.length-q));
+  if(!naosu(hon).hoka){
+    atarashii=kakera(naka);n.seg=g.slice(0,p).concat(atarashii,g.slice(g.length-q));
+    // 打った字が見えない＝同じ漢字のまま、読みだけ延びた。全体を漢字に変わった物として見直す
+    if(!(R&&a.shin&&!R.dame&&R.kana&&R.kari===n.kari&&s!==mae+R.kana&&!yomiOf(n.seg).endsWith(R.kana))){tashika(yomiOf(n.seg));return n}
+    p=q=0;naka=s;k1=n.kari;k0=a.kari;hon=k1?s.slice(0,s.length-k1.length):s;ym=yomiOf(g);
+  }
+  // 漢字に変わった。見えているかなと合う読みを選ぶ
+  var kata=new RegExp("^"+Array.from(hon).map(function(c){var o=naosu(c);return o.hoka?"K":Array.from(o.kana).map(hako).join("")}).join("").replace(/K+/g,".+")+"$"),y=null;
+  function au(t){return t.indexOf("…")>=0||kata.test(t)}
+  if(x==="BS")y=(k0&&!k1)||/…$/.test(ym)?ym:ym.slice(0,-1);
+  else if(R&&a.shin&&!R.dame&&(R.kari===k1||(R.kari==="n"&&!k1)))y=ym+R.kana+(R.kari===k1?"":"ン");
+  else if(x&&x!=="BS"&&!k0)y=/[\[\]]/.test(x)?ym.slice(0,-1)+nazo(null):ym+nazo(null);
+  else if(!k0||k1.indexOf(k0)===0)y=ym;
+  else if(k0==="n"&&!k1&&n.kii&&!x)y=ym+"ン";
+  else{ // 「m」が消えて漢字になった等。母音が分からないので、見えているかなで決まる時だけ決める
+    var L=Array.from("aiueo").map(function(v){return roma(k0+v).kana});if(k0==="n")L.push("ン");
+    L=L.filter(function(o,k){return o&&L.indexOf(o)===k&&au(ym+o)});
+    if(L.length&&L.every(function(o){return o.length===L[0].length}))y=ym+Array.from(L[0]).map(function(c,k){var o=L.map(function(o){return o[k]}).join("");return /^(.)\1*$/.test(o)?c:nazo(o)}).join("");
+    else y=ym+"…"
+  }
+  // 漢字の切れ目が変わった（島n→島海ね）時は、部分で見ると合わない。打った順に足した全体の読みで見る
+  if(R&&a.shin&&!R.dame&&(p||q)&&(q||!au(y))&&(R.kari===n.kari||(R.kari==="n"&&!n.kari))){
+    var zen=n.kari?s.slice(0,s.length-n.kari.length):s,yz=yomiOf(g)+R.kana+(R.kari===n.kari?"":"ン");
+    if(yz.indexOf("…")<0&&katachi(zen,false).re.test(yz)){n.seg=[{t:zen,y:yz}].concat(kakera(n.kari));return n}
+  }
+  var mi=/K?([^K]*)$/.exec(Array.from(hon).map(function(c){var o=naosu(c);return o.hoka?"K":o.kana}).join(""))[1];
+  if(!au(y)){var ta=Array.from(mi).map(function(c,k){return y+mi.slice(mi.length-1-k)}).find(au);if(ta)y=ta;else if(au(ym))y=ym;else if(au(ym.slice(0,-1)))y=ym.slice(0,-1);else y+="…"}
+  // 前に分からなかった字が、送りがなで見えたら埋める
+  var oku=y.slice(-mi.length);
+  if(mi&&y.length>mi.length&&oku.indexOf("…")<0&&/[\ue000-\uf8ff]/.test(oku))y=y.slice(0,-mi.length)+mi;
+  n.seg=g.slice(0,p).concat([{t:hon,y:y}],k1?kakera(k1):[],g.slice(g.length-q));
+  return n;
+}
+function matome(n){ // 盤に並べる形。場所が分からなくなった所より後は入れない
+  var y=hatena(yomiOf(n.seg)),k=y.indexOf("…");
+  return{kana:k<0?y:y.slice(0,k),kari:k<0?n.kari:"",saki:n.saki,tome:k>=0};
+}
+
+// ---- 今の場所
+var now=D.y[0][1],muki="y",last=null,henkan=null,kanji=null,warui={},modosu=null;
+function word(){return goOf(now,muki)||goOf(now,muki==="t"?"y":"t")}
+
+// ---- 保存。使えない時も、盤はそのまま動く
+var dekiru=true;
+function hozon(){
+  try{localStorage.setItem(KEY,JSON.stringify({v:1,ji:ji}));dekiru=true}catch(e){dekiru=false}
+  $("hozon").textContent=dekiru?"入れた字は、この端末のブラウザに残ります。":"このブラウザでは保存が使えません。閉じると、入れた字は消えます。";
+}
+function yomu(){
+  try{var o=JSON.parse(localStorage.getItem(KEY));
+    if(o&&Array.isArray(o.ji)&&o.ji.length===N*N)Object.keys(el).forEach(function(c){var s=o.ji[c];if(typeof s==="string"&&/^[ア-ヴー]$/.test(s))ji[c]=s});
+  }catch(e){}
+}
+
+// ---- 描く
+function egaku(){
+  var w=word(),hs=henkan?henkan.masu:[],kr=henkan?henkan.kari:null;
+  Object.keys(el).forEach(function(k){
+    var c=+k,e=el[c],kari=kr&&kr.c===c;
+    e.className="m"+(e.dataset.ab?" nj":"")+(w.a.indexOf(c)>=0?" go":"")+(warui[c]?" ng":"")+(c===now?" now":"")+(hs.indexOf(c)>=0?" henkan":"")+(kari?" kari":"");
+    e.querySelector(".ji").textContent=kari?kr.s:ji[c];
+  });
+  document.querySelectorAll("#nijuu [data-c]").forEach(function(e){e.lastChild.textContent=ji[+e.dataset.c]});
+  var li=document.querySelector('.kagi li[data-w="'+w.h+w.no+'"]');
+  document.querySelectorAll(".kagi .ima").forEach(function(e){if(e!==li)e.className=""});
+  li.className="ima";
+  var na=(w.h==="t"?"タテ ":"ヨコ ")+w.no+"（"+w.a.length+"マス）",bun=li.querySelector("span").textContent;
+  if($("ima").dataset.w!==w.h+w.no){$("ima").dataset.w=w.h+w.no;$("ima").innerHTML="<b></b><span></span>";$("ima").firstChild.textContent=na;$("ima").lastChild.textContent=bun}
+  ire.style.left=el[now].offsetLeft+"px";ire.style.top=el[now].offsetTop+"px";
+  ire.setAttribute("aria-label",na+" "+bun+"。"+(w.a.indexOf(now)+1)+"字目。"+(ji[now]?"今は "+ji[now]:"空き"));
+}
+function shirase(s,f){
+  var e=$("shirase");e.textContent=s;
+  if(f){var b=document.createElement("button");b.type="button";b.textContent="元に戻す";b.addEventListener("mousedown",tomeru);b.addEventListener("click",f);e.appendChild(b)}
+}
+function mieru(){ // 打つマスを、カギの帯とキーボードの間に出す
+  var v=window.visualViewport,ue=(v?v.offsetTop:0),shita=ue+(v?v.height:innerHeight),b=$("bar").getBoundingClientRect(),r=el[now].getBoundingClientRect(),t=Math.max(ue,0)+b.height+4;
+  if(r.top<t)scrollBy(0,r.top-t);else if(r.bottom>shita-8)scrollBy(0,Math.min(r.bottom-shita+8,r.top-t));
+}
+
+// ---- 入れる欄。変換の途中で別のマスへ移る時は、もう1つの欄へ移って、前の変換が混ざらないようにする
+var ran=[0,1].map(function(n){
+  var e=document.createElement("input");e.type="text";e.lang="ja";e.tabIndex=n?-1:0;
+  [["autocomplete","off"],["autocorrect","off"],["autocapitalize","off"],["spellcheck","false"],["enterkeyhint","done"],["inputmode","text"]].forEach(function(a){e.setAttribute(a[0],a[1])});
+  ban.appendChild(e);return e});
+var ire=ran[0];
+function kawaru(){var f=document.activeElement===ire,m=ire;ire=ran[ran.indexOf(m)^1];ire.value="";m.tabIndex=-1;ire.tabIndex=0;if(f)ire.focus({preventScroll:true})}
+
+// 字 s を、今のマスから言葉の向きに並べる。元の盤 moto から毎回作り直すので、途中で字が替わってもずれない
+function naraberu(h,r){
+  ji=h.moto.slice();
+  var a=h.w.a,p=h.p,k,kn=r.kana;
+  h.masu=[];h.kari=null;h.amari=0;
+  if(r.saki&&h.mae!==null&&ji[h.mae]){var g=(ji[h.mae]+r.saki).normalize("NFC");if(g.length===1&&/^[ア-ヴ]$/.test(g)){ji[h.mae]=g;delete warui[h.mae]}}
+  for(k=0;k<kn.length;k++){if(p+k>=a.length){h.amari++;continue}if(kn[k]==="？")continue;ji[a[p+k]]=kn[k];h.masu.push(a[p+k]);delete warui[a[p+k]]}
+  var q=p+kn.length;
+  if(r.kari&&q<a.length)h.kari={c:a[q],s:r.kari.slice(0,3)};
+  now=a[Math.min(q,a.length-1)];
+}
+function hajime(){var w=word();muki=w.h;return{moto:ji.slice(),w:w,p:w.a.indexOf(now),now0:now,mae:last!==null?last:(ji[now]?now:null),yomi:kara(),masu:[],kari:null,saisho:true,sen:false,tsuzuki:last!==null&&last===now&&now===w.a[w.a.length-1]&&ji[now]?ji[now]:""}}
+// 押したキー。Chrome 等は字の前に、Safari は字の後に届く（変換の最初の字で見分ける）
+var oshita=null;
+function kiiOf(v){
+  if(v.ctrlKey||v.altKey||v.metaKey||/^(Shift|Control|Alt|Meta|CapsLock)$/.test(v.key))return null;
+  if(/^[a-z]$/i.test(v.key))return v.key.toLowerCase();
+  if(v.key===" "||/^(Space|Tab|Convert|ArrowDown|ArrowUp|PageDown|PageUp)$/.test(v.code))return" "; // 候補を選び始めるキー
+  var c=v.code||"",m=/^Key([A-Z])$/.exec(c);
+  if(m)return m[1].toLowerCase();
+  if(v.key==="Backspace"||c==="Backspace")return"BS";
+  if(c==="Minus")return"-";
+  if(c==="BracketLeft"||c==="BracketRight")return"[";
+  if(/^(Digit\d|Equal|Semicolon|Quote|Comma|Period|Slash|Backslash|Backquote|IntlRo|IntlYen)$/.test(c))return"#";
+  return c?"":null;
+}
+function oshi(v){
+  var x=kiiOf(v),h=henkan;
+  if(x===null)return;
+  if(h&&x===" ")h.sen=true;
+  if(h&&(v.key==="Escape"||v.code==="Escape"))h.sen=false;
+  if(h&&h.ato){if(h.modo){var m=h.modo;h.modo=null;h.yomi=susumu(m.a,m.s,x,h.sen);h.sen=h.yomi.sen;naraberu(h,matome(h.yomi));hozon();egaku()}}
+  else oshita=x;
+}
+function yomuji(h,s){ // 表示が s になった時の読み。いったん空になってから漢字が来る順番（Safari）でも、空になる前の読みを使う
+  var x=oshita,a=h.yomi;oshita=null;
+  if(h.saisho2===undefined){h.saisho2=1;h.ato=!x}
+  if(!s){if(a.seg.length)h.yomimae=a}
+  else{if(h.yomimae&&(naosu(s).hoka||(s.length>1&&eiji(s))))a=h.yomimae;h.yomimae=null}
+  if(h.ato){x=null;if(s!==a.seg.map(function(g){return g.t}).join(""))h.modo={a:a,s:s}}
+  h.yomi=susumu(a,s,x,h.sen);h.sen=h.yomi.sen;
+  return matome(h.yomi);
+}
+function tochuu(s){ // 変換の途中
+  var r=yomuji(henkan,s);
+  if(henkan.saisho&&s){henkan.saisho=false;
+    // 言葉の前半だけ漢字で決まり、残りの読みが続いて来た時は、もう入っている分に重ねる。人は1字ずつ打つので、いきなり2字以上なら残りの読みと見る
+    if(r.kana&&kanji&&Date.now()-kanji.t<(r.kana.length>1?3000:150)&&kanji.w===henkan.w&&kanji.kana.length>r.kana.length&&kanji.kana.slice(-r.kana.length)===r.kana)henkan.p=Math.max(0,kanji.p+kanji.kana.length-r.kana.length)}
+  naraberu(henkan,r);modosu=null;hozon();egaku();mieru();
+}
+function kimeru(s,ugokanai){ // 決まった。ugokanai=押している最中なので画面を動かさない
+  var h=henkan||hajime(),r=yomuji(h,s),kj=h.yomi.kanji,shi=[],f=null,c=h.w.a[h.w.a.length-1];
+  naraberu(h,{kana:r.kana,kari:"",saki:r.saki});
+  henkan=null;h.kari=null;
+  kanji=kj&&r.kana?{t:Date.now(),kana:r.kana,w:h.w,p:h.p}:null;
+  if(h.masu.length)last=h.masu[h.masu.length-1];
+  if(kj){
+    if(!/[^？]/.test(r.kana))shi.push("漢字は入りません。かなで入れてください。");
+    else{shi.push("漢字は入らないので、読みの「"+r.kana+"」を入れました。");
+      if(r.kana.indexOf("？")>=0)shi.push("「？」は何の字か分からず、入れていません。そのマスを押して、かなで入れてください。");
+      if(r.tome)shi.push("続きの字は入れていません。かなで入れてください。");
+      if(!h.yomi.kii)shi.push("ちがう時は、かなで入れ直してください。")}
+  }
+  if(h.amari)shi.push("この言葉は"+h.w.a.length+"マスです。入りきらない"+h.amari+"字は、入れていません。");
+  if(h.tsuzuki&&ji[c]!==h.tsuzuki&&h.masu.length){shi.push("最後のマスを「"+h.tsuzuki+"」から「"+ji[c]+"」に替えました。");f=function(){ji[c]=h.tsuzuki;delete warui[c];hozon();egaku();shirase("元に戻しました。")}}
+  if(!shi.length&&!r.kana&&!r.saki&&naosu(s).kari)shi.push("かなで入れてください（日本語入力を「あ」にします）。");
+  if(shi.length||r.kana||r.saki)shirase(shi.join(""),f);
+  hozon();egaku();if(!ugokanai)mieru();
+}
+function owaru(){if(henkan){var s=ire.value;kimeru(s,true);kawaru()}} // 変換の途中で、押す・移る
+
+ran.forEach(function(e){
+  e.addEventListener("compositionstart",function(){if(e===ire)henkan=hajime()});
+  e.addEventListener("input",function(v){
+    if(e!==ire){return}
+    if(henkan){if(v.inputType!=="deleteCompositionText")tochuu(e.value);return}
+    if(e.value){var s=e.value;e.value="";kimeru(s)}
+  });
+  e.addEventListener("compositionend",function(){
+    if(e!==ire){e.value="";return}
+    if(!henkan){e.value="";return}
+    var s=e.value;kimeru(s);e.value="";
+  });
+  e.addEventListener("blur",function(){if(e===ire&&henkan){var s=e.value;kimeru(s,true);kawaru()}});
+  e.addEventListener("beforeinput",function(v){if(e===ire&&!henkan&&!e.value&&/^delete/.test(v.inputType)&&!keshita){v.preventDefault();kesu()}});
+  e.addEventListener("keydown",function(v){
+    keshita=false;if(e===ire)oshi(v);
+    if(e!==ire||henkan||v.isComposing||v.keyCode===229||v.ctrlKey||v.altKey||v.metaKey)return;
+    var y={ArrowLeft:[-1,"y"],ArrowRight:[1,"y"],ArrowUp:[-N,"t"],ArrowDown:[N,"t"]}[v.key];
+    if(y){v.preventDefault();yajirushi(y[0],y[1])}
+    else if(v.key==="Backspace"||v.key==="Delete"){v.preventDefault();keshita=true;if(v.key==="Delete"){last=null;if(ji[now])kesu()}else kesu()}
+  });
+  e.addEventListener("keyup",function(){oshita=null});
+  e.addEventListener("focus",function(){ban.classList.add("utsu")});
+});
+var keshita=false;
+
+function yajirushi(d,h){
+  last=kanji=null;
+  if(muki!==h&&goOf(now,h)){muki=h;egaku();return}
+  var c=now,x;
+  for(;;){x=c+d;if(x<0||x>=N*N||(h==="y"&&Math.floor(x/N)!==Math.floor(c/N)))return;c=x;if(el[c])break}
+  now=c;if(goOf(c,h))muki=h;else muki=word().h;
+  egaku();mieru();
+}
+function kesu(){
+  kanji=null;  var w=word(),p;modosu=null;
+  if(last!==null)now=last;
+  else if(!ji[now]){p=w.a.indexOf(now);if(p>0)now=w.a[p-1]}
+  last=null;ji[now]="";delete warui[now];shirase("");hozon();egaku();mieru();
+}
+function iku(c,h){kanji=null;now=c;muki=h;last=null;muki=word().h;egaku()}
+function utsu(){ire.focus({preventScroll:true});mieru()}
+function tomeru(v){v.preventDefault()} // 押しても、キーボードを閉じない
+
+ban.addEventListener("mousedown",tomeru);
+ban.addEventListener("click",function(v){
+  var m=v.target.closest(".m");if(!m)return;
+  var c=+m.dataset.i,mae=now,h=henkan;owaru();
+  if(c===(h?h.now0:mae)&&document.activeElement===ire&&!h)iku(c,goOf(c,muki==="t"?"y":"t")?(muki==="t"?"y":"t"):muki);
+  else iku(c,muki);
+  utsu();
+});
+// カギを選んだ時は、いつも言葉の頭から（空きから始めると、言葉を全部打った時に1マスずれる）
+function erabu(w){owaru();iku(w.a[0],w.h);utsu()}
+document.querySelectorAll(".kagi li").forEach(function(li){li.firstChild.addEventListener("mousedown",tomeru);li.firstChild.addEventListener("click",function(){var k=li.dataset.w;erabu(go.find(function(w){return w.h+w.no===k}))})});
+function okuru(d){var f=document.activeElement===ire,w;owaru();w=go[(go.indexOf(word())+d+go.length)%go.length];iku(w.a[0],w.h);if(f)utsu()}
+function botan(id,f){$(id).addEventListener("mousedown",tomeru);$(id).addEventListener("click",f)}
+botan("mae",function(){okuru(-1)});
+botan("tsugi",function(){okuru(1)});
+botan("kesu",function(){owaru();kesu()});
+botan("muki",function(){owaru();var h=muki==="t"?"y":"t";if(goOf(now,h))iku(now,h);else shirase("このマスは"+(muki==="t"?"タテ":"ヨコ")+"だけです。")});
+botan("zenbu",function(){
+  owaru();if(!ji.some(Boolean)){shirase("盤は空です。");return}
+  modosu=ji.slice();for(var k=0;k<ji.length;k++)ji[k]="";warui={};last=null;hozon();egaku();
+  shirase("全部消しました。",function(){if(!modosu)return;ji=modosu.slice();modosu=null;hozon();egaku();shirase("元に戻しました。")});
+});
+botan("awase",function(){
+  owaru();var o=0,a=0,n=0;warui={};
+  Object.keys(el).forEach(function(c){if(!ji[c])a++;else if(ji[c]===D.k[c])o++;else{n++;warui[c]=1}});
+  egaku();
+  if(!a&&!n)shirase("全部正解です。二重マスの言葉は「"+D.n+"」です。");
+  else shirase("合っている字 "+o+"、ちがう字 "+n+(n?"（×の印）":"")+"、空き "+a+"。");
+});
+if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(document.activeElement===ire)mieru()});
+addEventListener("resize",egaku);
+yomu();hozon();egaku();
+})();
+</script>
+</body>
+</html>
