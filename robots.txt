@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://otokoubouworks.github.io/sitemap.xml
