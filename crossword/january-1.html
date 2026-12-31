@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="format-detection" content="telephone=no">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <link rel="icon" href="data:,">
 <title>1月のクロスワード その1（無料・7×7マス・答えつき）｜ブラウザで解く</title>
 <meta name="description" content="お正月など1月の言葉を使った7×7マスのクロスワード（カギ26個）。無料・登録なしで、スマホでもパソコンでもそのまま解けます。答え合わせと答えつき。">
@@ -53,6 +54,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-off
 #awase{background:#1a1a1a;color:#fff;border-color:#1a1a1a;font-weight:700}
 #shirase{min-height:54px;margin:8px 0}
 #shirase button{margin-left:8px}
+#uki{position:absolute;left:50px;right:50px;bottom:6px;height:20px;padding:0 4px;background:#1a1a1a;color:#fff;border-radius:0 0 6px 6px;font-size:15px;font-weight:700;line-height:20px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uki[hidden]{display:none}
+#bar.obi #ima{padding:1px 8px 21px;line-height:1.2}
+#bar.obi #ima b{line-height:17px}
 #hozon{font-size:15px;color:#555}
 .kagi{list-style:none;margin:0 0 18px;padding:0}
 .kagi button{display:flex;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:8px 4px;line-height:1.5}
@@ -76,7 +81,7 @@ summary{min-height:44px;padding:9px 4px;cursor:pointer}
 <noscript><p>このページは JavaScript を使います。今は切れているので、盤とカギを見る事だけできます。</p></noscript>
 <div id="awaseru">
 <section id="bansec" aria-label="盤">
-<div id="bar"><button type="button" id="mae" aria-label="前のカギ">‹</button><div id="ima"></div><button type="button" id="tsugi" aria-label="次のカギ">›</button></div>
+<div id="bar"><button type="button" id="mae" aria-label="前のカギ">‹</button><div id="ima"></div><button type="button" id="tsugi" aria-label="次のカギ">›</button><div id="uki" aria-hidden="true" hidden><span></span></div></div>
 <div id="ban"><div class="k"></div><div class="m" data-i="1"><i class="no">1</i><span class="ji"></span></div><div class="m" data-i="2"><span class="ji"></span></div><div class="m" data-i="3"><i class="no">2</i><span class="ji"></span></div><div class="m" data-i="4"><i class="no">3</i><span class="ji"></span></div><div class="m" data-i="5"><i class="no">4</i><span class="ji"></span></div><div class="k"></div><div class="m" data-i="7"><i class="no">5</i><span class="ji"></span></div><div class="m" data-i="8"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="10"><i class="no">6</i><span class="ji"></span></div><div class="m" data-i="11"><span class="ji"></span></div><div class="m" data-i="12"><span class="ji"></span></div><div class="m" data-i="13"><i class="no">7</i><span class="ji"></span></div><div class="m" data-i="14"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="16"><i class="no">8</i><span class="ji"></span></div><div class="m nj" data-i="17" data-ab="D"><span class="ji"></span><i class="ab">D</i></div><div class="k"></div><div class="m" data-i="19"><i class="no">9</i><span class="ji"></span></div><div class="m nj" data-i="20" data-ab="B"><span class="ji"></span><i class="ab">B</i></div><div class="k"></div><div class="m" data-i="22"><i class="no">10</i><span class="ji"></span></div><div class="m nj" data-i="23" data-ab="C"><span class="ji"></span><i class="ab">C</i></div><div class="k"></div><div class="m" data-i="25"><i class="no">11</i><span class="ji"></span></div><div class="m" data-i="26"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="28"><i class="no">12</i><span class="ji"></span></div><div class="m" data-i="29"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="31"><i class="no">13</i><span class="ji"></span></div><div class="m" data-i="32"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="34"><i class="no">14</i><span class="ji"></span></div><div class="m" data-i="35"><i class="no">15</i><span class="ji"></span></div><div class="m" data-i="36"><span class="ji"></span></div><div class="m" data-i="37"><i class="no">16</i><span class="ji"></span></div><div class="m" data-i="38"><span class="ji"></span></div><div class="k"></div><div class="m" data-i="40"><i class="no">17</i><span class="ji"></span></div><div class="m" data-i="41"><span class="ji"></span></div><div class="k"></div><div class="m nj" data-i="43" data-ab="A"><i class="no">18</i><span class="ji"></span><i class="ab">A</i></div><div class="m" data-i="44"><span class="ji"></span></div><div class="m" data-i="45"><span class="ji"></span></div><div class="m" data-i="46"><span class="ji"></span></div><div class="m" data-i="47"><span class="ji"></span></div><div class="k"></div></div>
 <div id="nijuu"><span>二重マスの文字をAから順に並べてできる言葉は？</span><div><div data-c="43"><i>A</i><span class="nji"></span></div><div data-c="20"><i>B</i><span class="nji"></span></div><div data-c="23"><i>C</i><span class="nji"></span></div><div data-c="17"><i>D</i><span class="nji"></span></div></div></div>
 <div id="botan"><button type="button" id="kesu">1字消す</button><button type="button" id="muki">タテ⇄ヨコ</button><button type="button" id="awase">答え合わせ</button><button type="button" id="zenbu">全部消す</button></div>
@@ -253,15 +258,40 @@ var now=D.y[0][1],muki="y",last=null,henkan=null,kanji=null,warui={},modosu=null
 function word(){return goOf(now,muki)||goOf(now,muki==="t"?"y":"t")}
 
 // ---- 保存。使えない時も、盤はそのまま動く
-var dekiru=true;
+// 2つのタブで開いても字が消えないように、マスごとに「替えた時刻」toki を持ち、保存の前に、保存してある盤と1マスずつ比べて新しい方を残す
+// zenkai は、前に保存と比べた時の盤。保存の形は前の版と同じ {v:1, ji:[…]} に t:[…] を足した物。前の版の保存も読める（時刻は0と見る）
+var dekiru=true,toki=[],zenkai=[];
+for(i=0;i<N*N;i++){toki[i]=0;zenkai[i]=""}
+function yomidasu(){
+  try{var o=JSON.parse(localStorage.getItem(KEY));
+    if(o&&Array.isArray(o.ji)&&o.ji.length===N*N)return{
+      ji:o.ji.map(function(s){return typeof s==="string"&&/^[ア-ヴー]$/.test(s)?s:""}),
+      t:o.ji.map(function(s,k){var t=Array.isArray(o.t)?o.t[k]:0;return Number.isSafeInteger(t)&&t>0&&t<9e15?t:0})};
+  }catch(e){}
+  return null;
+}
+function awaseru(o){ // このタブで替えた所に時刻を付け、保存してある盤の新しい字を取り込む。盤が替わったら true
+  var kawatta=false;
+  Object.keys(el).forEach(function(c){
+    if(ji[c]!==zenkai[c])toki[c]=Math.max(Date.now(),toki[c]+1);
+    if(o&&(o.t[c]>toki[c]||(o.t[c]===toki[c]&&o.ji[c]>ji[c]))){
+      if(ji[c]!==o.ji[c]){ji[c]=o.ji[c];delete warui[c];kawatta=true;if(henkan)henkan.moto[c]=o.ji[c]}
+      toki[c]=o.t[c];
+    }
+    zenkai[c]=ji[c];
+  });
+  return kawatta;
+}
+function kaku(){try{localStorage.setItem(KEY,JSON.stringify({v:1,ji:ji,t:toki}));dekiru=true}catch(e){dekiru=false}}
 function hozon(){
-  try{localStorage.setItem(KEY,JSON.stringify({v:1,ji:ji}));dekiru=true}catch(e){dekiru=false}
+  awaseru(yomidasu());kaku();
   $("hozon").textContent=dekiru?"入れた字は、この端末のブラウザに残ります。":"このブラウザでは保存が使えません。閉じると、入れた字は消えます。";
 }
-function yomu(){
-  try{var o=JSON.parse(localStorage.getItem(KEY));
-    if(o&&Array.isArray(o.ji)&&o.ji.length===N*N)Object.keys(el).forEach(function(c){var s=o.ji[c];if(typeof s==="string"&&/^[ア-ヴー]$/.test(s))ji[c]=s});
-  }catch(e){}
+function toriireru(){ // ほかのタブで替わった・このタブへ戻って来た
+  var o=yomidasu();if(!o)return;
+  if(awaseru(o))egaku();
+  // 同時に書かれて、このタブの新しい字が保存から抜けていたら、書き足す
+  if(Object.keys(el).some(function(c){return toki[c]>o.t[c]}))kaku();
 }
 
 // ---- 描く
@@ -277,18 +307,33 @@ function egaku(){
   document.querySelectorAll(".kagi .ima").forEach(function(e){if(e!==li)e.className=""});
   li.className="ima";
   var na=(w.h==="t"?"タテ ":"ヨコ ")+w.no+"（"+w.a.length+"マス）",bun=li.querySelector("span").textContent;
-  if($("ima").dataset.w!==w.h+w.no){$("ima").dataset.w=w.h+w.no;$("ima").innerHTML="<b></b><span></span>";$("ima").firstChild.textContent=na;$("ima").lastChild.textContent=bun}
+  if($("ima").dataset.w!==w.h+w.no){$("ima").dataset.w=w.h+w.no;$("ima").innerHTML="<b></b><span></span>";$("ima").firstChild.textContent=na;$("ima").lastChild.textContent=bun;if(!uki.hidden){dasu(false);ukaseru()}}
   ire.style.left=el[now].offsetLeft+"px";ire.style.top=el[now].offsetTop+"px";
   ire.setAttribute("aria-label",na+" "+bun+"。"+(w.a.indexOf(now)+1)+"字目。"+(ji[now]?"今は "+ji[now]:"空き"));
 }
-function shirase(s,f){
-  var e=$("shirase");e.textContent=s;
+// 知らせは盤とボタンの下に書く。そこが画面の外（キーボードの裏など）なら、短い文をカギの帯の中にも1行で出す
+// 盤にもカギの文にも重ねず、帯の高さも変えない（動くと、押し違いになる）。読み上げは下の1つだけ。m は短い文（15字まで）
+var uki=$("uki"),tatanda=true;
+function shirase(s,f,m){
+  var e=$("shirase");e.textContent=s;uki.firstChild.textContent=m||s;tatanda=!s;
   if(f){var b=document.createElement("button");b.type="button";b.textContent="元に戻す";b.addEventListener("mousedown",tomeru);b.addEventListener("click",f);e.appendChild(b)}
+  ukaseru();
 }
+function dasu(x){ // 帯の中の1行を出す・しまう
+  var m=$("ima"),b=$("bar");
+  if(x===!uki.hidden)return;
+  m.style.minHeight=x?m.getBoundingClientRect().height+"px":"";b.classList.toggle("obi",x);uki.hidden=!x;
+}
+function tatamu(){tatanda=true;dasu(false)}
+function gamen(){var v=window.visualViewport,ue=v?Math.max(v.offsetTop,0):0;return{ue:ue,shita:ue+(v?v.height:innerHeight)}}
+function shitaMieru(){var g=gamen(),h=document.createRange(),r;h.selectNodeContents($("shirase"));r=h.getBoundingClientRect();return r.top>=Math.max(g.ue,$("bar").getBoundingClientRect().bottom-1)&&r.bottom<=g.shita} // 枠の余白ではなく、文の所で見る。帯の裏は見えない
+function ukaseru(){dasu(!tatanda&&!shitaMieru())}
 function mieru(){ // 打つマスを、カギの帯とキーボードの間に出す
-  var v=window.visualViewport,ue=(v?v.offsetTop:0),shita=ue+(v?v.height:innerHeight),b=$("bar").getBoundingClientRect(),r=el[now].getBoundingClientRect(),t=Math.max(ue,0)+b.height+4;
-  if(r.top<t)scrollBy(0,r.top-t);else if(r.bottom>shita-8)scrollBy(0,Math.min(r.bottom-shita+8,r.top-t));
+  var g=gamen(),b=$("bar").getBoundingClientRect(),r=el[now].getBoundingClientRect(),t=g.ue+b.height+4;
+  if(r.top<t)scrollBy(0,r.top-t);else if(r.bottom>g.shita-8)scrollBy(0,Math.min(r.bottom-g.shita+8,r.top-t));
+  ukaseru();
 }
+function narabekae(){dasu(false);if(document.activeElement===ire)mieru();else ukaseru()} // 画面の大きさが替わった
 
 // ---- 入れる欄。変換の途中で別のマスへ移る時は、もう1つの欄へ移って、前の変換が混ざらないようにする
 var ran=[0,1].map(function(n){
@@ -349,22 +394,22 @@ function tochuu(s){ // 変換の途中
   naraberu(henkan,r);modosu=null;hozon();egaku();mieru();
 }
 function kimeru(s,ugokanai){ // 決まった。ugokanai=押している最中なので画面を動かさない
-  var h=henkan||hajime(),r=yomuji(h,s),kj=h.yomi.kanji,shi=[],f=null,c=h.w.a[h.w.a.length-1];
+  var h=henkan||hajime(),r=yomuji(h,s),kj=h.yomi.kanji,shi=[],f=null,mj,c=h.w.a[h.w.a.length-1];
   naraberu(h,{kana:r.kana,kari:"",saki:r.saki});
   henkan=null;h.kari=null;
   kanji=kj&&r.kana?{t:Date.now(),kana:r.kana,w:h.w,p:h.p}:null;
   if(h.masu.length)last=h.masu[h.masu.length-1];
   if(kj){
-    if(!/[^？]/.test(r.kana))shi.push("漢字は入りません。かなで入れてください。");
-    else{shi.push("漢字は入らないので、読みの「"+r.kana+"」を入れました。");
-      if(r.kana.indexOf("？")>=0)shi.push("「？」は何の字か分からず、入れていません。そのマスを押して、かなで入れてください。");
-      if(r.tome)shi.push("続きの字は入れていません。かなで入れてください。");
+    if(!/[^？]/.test(r.kana)){shi.push("漢字は入りません。かなで入れてください。");mj="かなで入れてください"}
+    else{shi.push("漢字は入らないので、読みの「"+r.kana+"」を入れました。");mj="「"+r.kana+"」を入れました";
+      if(r.kana.indexOf("？")>=0){shi.push("「？」は何の字か分からず、入れていません。そのマスを押して、かなで入れてください。");mj="読めない字は入れていません"}
+      if(r.tome){shi.push("続きの字は入れていません。かなで入れてください。");mj="続きの字は入れていません"}
       if(!h.yomi.kii)shi.push("ちがう時は、かなで入れ直してください。")}
   }
-  if(h.amari)shi.push("この言葉は"+h.w.a.length+"マスです。入りきらない"+h.amari+"字は、入れていません。");
-  if(h.tsuzuki&&ji[c]!==h.tsuzuki&&h.masu.length){shi.push("最後のマスを「"+h.tsuzuki+"」から「"+ji[c]+"」に替えました。");f=function(){ji[c]=h.tsuzuki;delete warui[c];hozon();egaku();shirase("元に戻しました。")}}
-  if(!shi.length&&!r.kana&&!r.saki&&naosu(s).kari)shi.push("かなで入れてください（日本語入力を「あ」にします）。");
-  if(shi.length||r.kana||r.saki)shirase(shi.join(""),f);
+  if(h.amari){shi.push("この言葉は"+h.w.a.length+"マスです。入りきらない"+h.amari+"字は、入れていません。");mj=h.amari+"字は入りきりません"}
+  if(h.tsuzuki&&ji[c]!==h.tsuzuki&&h.masu.length){shi.push("最後のマスを「"+h.tsuzuki+"」から「"+ji[c]+"」に替えました。");f=function(){ji[c]=h.tsuzuki;delete warui[c];hozon();egaku();shirase("元に戻しました。")};mj="「"+h.tsuzuki+"」を「"+ji[c]+"」に替えました"}
+  if(!shi.length&&!r.kana&&!r.saki&&naosu(s).kari){shi.push("かなで入れてください（日本語入力を「あ」にします）。");mj="かなで入れてください"}
+  if(shi.length||r.kana||r.saki)shirase(shi.join(""),f,mj);
   hozon();egaku();if(!ugokanai)mieru();
 }
 function owaru(){if(henkan){var s=ire.value;kimeru(s,true);kawaru()}} // 変換の途中で、押す・移る
@@ -396,6 +441,7 @@ ran.forEach(function(e){
 var keshita=false;
 
 function yajirushi(d,h){
+  tatamu();
   last=kanji=null;
   if(muki!==h&&goOf(now,h)){muki=h;egaku();return}
   var c=now,x;
@@ -416,35 +462,39 @@ function tomeru(v){v.preventDefault()} // 押しても、キーボードを閉�
 ban.addEventListener("mousedown",tomeru);
 ban.addEventListener("click",function(v){
   var m=v.target.closest(".m");if(!m)return;
-  var c=+m.dataset.i,mae=now,h=henkan;owaru();
+  var c=+m.dataset.i,mae=now,h=henkan;tatamu();owaru();
   if(c===(h?h.now0:mae)&&document.activeElement===ire&&!h)iku(c,goOf(c,muki==="t"?"y":"t")?(muki==="t"?"y":"t"):muki);
   else iku(c,muki);
   utsu();
 });
 // カギを選んだ時は、いつも言葉の頭から（空きから始めると、言葉を全部打った時に1マスずれる）
-function erabu(w){owaru();iku(w.a[0],w.h);utsu()}
+function erabu(w){tatamu();owaru();iku(w.a[0],w.h);utsu()}
 document.querySelectorAll(".kagi li").forEach(function(li){li.firstChild.addEventListener("mousedown",tomeru);li.firstChild.addEventListener("click",function(){var k=li.dataset.w;erabu(go.find(function(w){return w.h+w.no===k}))})});
-function okuru(d){var f=document.activeElement===ire,w;owaru();w=go[(go.indexOf(word())+d+go.length)%go.length];iku(w.a[0],w.h);if(f)utsu()}
+function okuru(d){var f=document.activeElement===ire,w;tatamu();owaru();w=go[(go.indexOf(word())+d+go.length)%go.length];iku(w.a[0],w.h);if(f)utsu()}
 function botan(id,f){$(id).addEventListener("mousedown",tomeru);$(id).addEventListener("click",f)}
 botan("mae",function(){okuru(-1)});
 botan("tsugi",function(){okuru(1)});
 botan("kesu",function(){owaru();kesu()});
-botan("muki",function(){owaru();var h=muki==="t"?"y":"t";if(goOf(now,h))iku(now,h);else shirase("このマスは"+(muki==="t"?"タテ":"ヨコ")+"だけです。")});
+botan("muki",function(){tatamu();owaru();var h=muki==="t"?"y":"t";if(goOf(now,h))iku(now,h);else shirase("このマスは"+(muki==="t"?"タテ":"ヨコ")+"だけです。")});
 botan("zenbu",function(){
   owaru();if(!ji.some(Boolean)){shirase("盤は空です。");return}
   modosu=ji.slice();for(var k=0;k<ji.length;k++)ji[k]="";warui={};last=null;hozon();egaku();
-  shirase("全部消しました。",function(){if(!modosu)return;ji=modosu.slice();modosu=null;hozon();egaku();shirase("元に戻しました。")});
+  shirase("全部消しました。",function(){if(!modosu)return;for(var k=0;k<ji.length;k++)if(!ji[k])ji[k]=modosu[k];modosu=null;hozon();egaku();shirase("元に戻しました。")},"消しました（下で戻せます）");
 });
 botan("awase",function(){
   owaru();var o=0,a=0,n=0;warui={};
   Object.keys(el).forEach(function(c){if(!ji[c])a++;else if(ji[c]===D.k[c])o++;else{n++;warui[c]=1}});
   egaku();
-  if(!a&&!n)shirase("全部正解です。二重マスの言葉は「"+D.n+"」です。");
-  else shirase("合っている字 "+o+"、ちがう字 "+n+(n?"（×の印）":"")+"、空き "+a+"。");
+  if(!a&&!n)shirase("全部正解です。二重マスの言葉は「"+D.n+"」です。",null,"全部正解です");
+  else shirase("合っている字 "+o+"、ちがう字 "+n+(n?"（×の印）":"")+"、空き "+a+"。",null,"○"+o+"　×"+n+"　空き"+a);
 });
-if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(document.activeElement===ire)mieru()});
-addEventListener("resize",egaku);
-yomu();hozon();egaku();
+if(window.visualViewport)visualViewport.addEventListener("resize",narabekae);
+addEventListener("scroll",function(){if(!uki.hidden&&shitaMieru())dasu(false)},{passive:true}); // 下の知らせが見えたら、帯の中のはしまう
+addEventListener("resize",function(){egaku();narabekae()});
+addEventListener("storage",function(v){if(v.key===KEY)toriireru()});
+addEventListener("pageshow",toriireru);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)toriireru()});
+hozon();egaku();
 })();
 </script>
 </body>
